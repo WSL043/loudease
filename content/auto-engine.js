@@ -273,10 +273,17 @@
         return;
       }
       await ensureWorklet();
+      // The worklet reads two input channels. AudioWorkletNode defaults to
+      // channelCountMode 'max', which would hand it all six channels of 5.1
+      // media and drop the centre (dialogue) channel; let Web Audio apply the
+      // standard speaker downmix to stereo first.
       const leveler = new AudioWorkletNode(context, 'wvb-leveler-processor', {
         numberOfInputs: 1,
         numberOfOutputs: 1,
-        outputChannelCount: [2]
+        outputChannelCount: [2],
+        channelCount: 2,
+        channelCountMode: 'explicit',
+        channelInterpretation: 'speakers'
       });
       entry = {
         media,

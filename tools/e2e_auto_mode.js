@@ -27,17 +27,24 @@ function findChrome() {
   return found;
 }
 
-function wav({ gain, seconds = 40, sampleRate = 8000 }) {
+// channels > 1 writes interleaved PCM; only activeChannels carry the tone
+// (default: all). Six channels are read as 5.1 (FL FR FC LFE BL BR).
+function wav({ gain, seconds = 40, sampleRate = 8000, channels = 1, activeChannels = null }) {
   const samples = sampleRate * seconds;
-  const buffer = Buffer.alloc(44 + samples * 2);
-  buffer.write('RIFF', 0); buffer.writeUInt32LE(36 + samples * 2, 4); buffer.write('WAVEfmt ', 8);
-  buffer.writeUInt32LE(16, 16); buffer.writeUInt16LE(1, 20); buffer.writeUInt16LE(1, 22);
-  buffer.writeUInt32LE(sampleRate, 24); buffer.writeUInt32LE(sampleRate * 2, 28);
-  buffer.writeUInt16LE(2, 32); buffer.writeUInt16LE(16, 34); buffer.write('data', 36);
-  buffer.writeUInt32LE(samples * 2, 40);
+  const bytes = samples * channels * 2;
+  const buffer = Buffer.alloc(44 + bytes);
+  buffer.write('RIFF', 0); buffer.writeUInt32LE(36 + bytes, 4); buffer.write('WAVEfmt ', 8);
+  buffer.writeUInt32LE(16, 16); buffer.writeUInt16LE(1, 20); buffer.writeUInt16LE(channels, 22);
+  buffer.writeUInt32LE(sampleRate, 24); buffer.writeUInt32LE(sampleRate * channels * 2, 28);
+  buffer.writeUInt16LE(channels * 2, 32); buffer.writeUInt16LE(16, 34); buffer.write('data', 36);
+  buffer.writeUInt32LE(bytes, 40);
   for (let index = 0; index < samples; index += 1) {
     const value = Math.sin((index / sampleRate) * 440 * 2 * Math.PI) * gain;
-    buffer.writeInt16LE(Math.round(Math.max(-1, Math.min(1, value)) * 32767), 44 + index * 2);
+    const pcm = Math.round(Math.max(-1, Math.min(1, value)) * 32767);
+    for (let channel = 0; channel < channels; channel += 1) {
+      const active = !activeChannels || activeChannels.includes(channel);
+      buffer.writeInt16LE(active ? pcm : 0, 44 + (index * channels + channel) * 2);
+    }
   }
   return buffer;
 }
@@ -72,7 +79,10 @@ async function main() {
     }
     if (url.pathname === '/tone.wav') {
       response.writeHead(200, { 'content-type': 'audio/wav' });
-      response.end(wav({ gain: Number(gain) }));
+      // layout=centre51: 5.1 audio whose only sound is the centre (dialogue) channel.
+      response.end(url.searchParams.get('layout') === 'centre51'
+        ? wav({ gain: Number(gain), seconds: 20, channels: 6, activeChannels: [2] })
+        : wav({ gain: Number(gain) }));
       return;
     }
     const remote = `http://127.0.0.1:${media.port}/tone.wav?gain=${gain}`;
@@ -84,6 +94,7 @@ async function main() {
       '/shadow': '<div id=h></div><script>const r=document.getElementById("h").attachShadow({mode:"open"});'
         + `r.innerHTML='<audio id=a src="/tone.wav?gain=${gain}" loop></audio>';window.a=r.getElementById("a");</script>`,
       '/muted': `<audio id=a src="/tone.wav?gain=${gain}" loop muted></audio>`,
+      '/surround': `<audio id=a src="/tone.wav?gain=${gain}&layout=centre51" loop></audio>`,
       // Protected media is silenced by createMediaElementSource: a ClearKey MediaKeys object stands in for EME.
       '/drm': `<audio id=a loop></audio><script>(async()=>{const e=document.getElementById('a');const k=await navigator.requestMediaKeySystemAccess('org.w3.clearkey',[{initDataTypes:['keyids'],audioCapabilities:[{contentType:'audio/mp4; codecs="mp4a.40.2"'}]}]);await e.setMediaKeys(await k.createMediaKeys());e.src='/tone.wav?gain=${gain}';setTimeout(()=>e.play().catch(()=>{}),300);})();</script>`,
       // A page that already routes the element through Web Audio owns it; a second source node would throw.
@@ -242,6 +253,13 @@ async function main() {
     await sleep(2500);
     status = await statusFor('/muted');
     check('muted media is not attached', status.autoActive !== true && (status.auto?.attachedCount || 0) === 0, status.auto);
+
+    // 5.1 media is downmixed before the worklet: the centre channel is kept.
+    await open('/surround?gain=0.5');
+    status = await waitStatus('/surround', (s) => s.autoActive && Number(s.signalTickCount) > 20);
+    check('5.1 media keeps its centre (dialogue) channel',
+      status.autoActive === true && Number(status.signalTickCount) > 20 && Number(status.averageInputDb) > -40,
+      { signalTicks: status.signalTickCount, inputDb: status.averageInputDb });
 
     // 6b. Protected media and page-owned graphs are declined, never silenced.
     await open('/drm?gain=0.8');
