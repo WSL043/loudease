@@ -77,7 +77,7 @@ let mockSettings = {
   liftStrength: 50,
   siteKey: '',
   siteScoped: false,
-  version: '0.9.3'
+  version: '0.9.4'
 };
 
 function message(payload) {

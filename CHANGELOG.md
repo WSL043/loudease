@@ -2,6 +2,12 @@
 
 All notable public changes to LoudEase are recorded here.
 
+## 0.9.4 - 2026-12-14
+
+- Automatic mode: 5.1 surround media is now explicitly downmixed to stereo (`speakers` interpretation) before entering the leveler worklet, so the centre (dialogue) channel is no longer dropped.
+- Automatic mode: paused media elements removed from the DOM and later re-inserted (or played again) now keep their `MediaElementAudioSourceNode` in a `WeakMap` and reconnect cleanly instead of staying silent until page reload.
+- Programme leveler (`uniform-shortform-v2`): quiet lift now holds briefly after the last louder moment (`0.5 s` default; `2 s` near a learned recurring pause floor), preventing room noise between sentences from swelling in every pause while keeping loud-jump protection, programme centring, and sustained quiet lift unchanged.
+
 ## 0.9.3 - 2026-10-08
 
 - Automatic mode: signal age now tracks the last positive worklet signal, so an attached player that carries no sound (for example a hidden preloaded video on Douyin) no longer keeps the popup on "Connected" or blocks the whole-tab capture fallback. On pages with several players the one that carries signal is the one reported. Found while investigating a Douyin tab that was not being balanced.
