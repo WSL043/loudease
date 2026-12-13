@@ -20,6 +20,7 @@ const checks = [
   ['worklet is configured before the element source exists', orderOf('await configured', 'createMediaElementSource(media)')],
   ['context must be running before the worklet loads', orderOf('await ensureContext()', 'await ensureWorklet()') && /waitForGesture\(\)/.test(engine)],
   ['multichannel media is downmixed to stereo before the leveler', /channelCountMode: 'explicit'/.test(engine) && /channelInterpretation: 'speakers'/.test(engine)],
+  ['a removed element keeps its source node for reconnection', /retired\.set\(media, entry\)/.test(engine) && /if \(retired\.has\(media\)\)/.test(engine) && !/entries\.delete\(media\);\s*continue;/.test(engine)],
   ['processor errors and stalled state bypass to the destination', /onprocessorerror/.test(engine) && /STALE_STATE_MS/.test(engine) && /entry\.source\.connect\(context\.destination\)/.test(engine)],
   ['capture takes precedence over automatic processing', /config\.captured !== true/.test(engine) && /notifyAutoEngine\(tabId\)/.test(background)],
   ['engine does not poll the service worker', !/setInterval\([^)]*send\(/.test(engine) && /WVB_AUTO_COLLECT/.test(engine)],

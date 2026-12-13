@@ -32,6 +32,11 @@
   const watched = new WeakSet();
   const skipped = new WeakMap();
   const attaching = new WeakSet();
+  // createMediaElementSource can be called only once per element, and from
+  // then on the element is heard only through its source node. An element
+  // that leaves the page keeps its nodes here so it can be reconnected if the
+  // page puts it back or plays it again; dropping them would leave it silent.
+  const retired = new WeakMap();
   const blockedReasons = new Map();
   let config = null;
   let configPromise = null;
@@ -244,7 +249,35 @@
     notifyChange();
   }
 
+  function retire(media, entry) {
+    try { entry.source.disconnect(); } catch (_) {}
+    try { entry.leveler.disconnect(); } catch (_) {}
+    entry.mode = 'none';
+    entries.delete(media);
+    retired.set(media, entry);
+  }
+
+  // An element already owned by this engine must always get a path back to the
+  // destination, so this ignores MAX_ENTRIES and the audibility gate.
+  function restore(media) {
+    const entry = retired.get(media);
+    retired.delete(media);
+    entry.attachedAt = Date.now();
+    entry.lastStateAt = 0;
+    entry.lastSignalAt = null;
+    entries.set(media, entry);
+    route(entry);
+    configureEntry(entry);
+    if (context && context.state !== 'running') context.resume().catch(() => {});
+    startWatchdog();
+    notifyChange();
+  }
+
   async function attach(media) {
+    if (retired.has(media)) {
+      if (media.isConnected || !media.paused) restore(media);
+      return;
+    }
     if (entries.has(media) || skipped.has(media) || attaching.has(media) || entries.size >= MAX_ENTRIES) return;
     if (!isAudible(media)) return;
     attaching.add(media);
@@ -342,11 +375,11 @@
     if (watchdogTimer) return;
     watchdogTimer = setInterval(() => {
       const now = Date.now();
+      let retiredAny = false;
       for (const [media, entry] of entries) {
         if (!media.isConnected && media.paused) {
-          entry.dead = true;
-          try { entry.source.disconnect(); entry.leveler.disconnect(); } catch (_) {}
-          entries.delete(media);
+          retire(media, entry);
+          retiredAny = true;
           continue;
         }
         // A silent or stalled worklet must never leave audio muted: fall back
@@ -362,6 +395,8 @@
       if (entries.size === 0) {
         clearInterval(watchdogTimer);
         watchdogTimer = null;
+        notifyChange();
+      } else if (retiredAny) {
         notifyChange();
       }
     }, WATCHDOG_INTERVAL_MS);

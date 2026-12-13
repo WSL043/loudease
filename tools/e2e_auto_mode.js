@@ -95,6 +95,10 @@ async function main() {
         + `r.innerHTML='<audio id=a src="/tone.wav?gain=${gain}" loop></audio>';window.a=r.getElementById("a");</script>`,
       '/muted': `<audio id=a src="/tone.wav?gain=${gain}" loop muted></audio>`,
       '/surround': `<audio id=a src="/tone.wav?gain=${gain}&layout=centre51" loop></audio>`,
+      // Players that park a paused element off-page and insert it again later.
+      '/reattach': `<div id=p><audio id=a src="/tone.wav?gain=${gain}" loop></audio></div><div id=q></div><script>`
+        + 'window.detach=()=>{const e=document.getElementById("a");window.parked=e;e.pause();e.remove();};'
+        + 'window.reattach=()=>{document.getElementById("q").appendChild(window.parked);return window.parked.play().then(()=>true);};</script>',
       // Protected media is silenced by createMediaElementSource: a ClearKey MediaKeys object stands in for EME.
       '/drm': `<audio id=a loop></audio><script>(async()=>{const e=document.getElementById('a');const k=await navigator.requestMediaKeySystemAccess('org.w3.clearkey',[{initDataTypes:['keyids'],audioCapabilities:[{contentType:'audio/mp4; codecs="mp4a.40.2"'}]}]);await e.setMediaKeys(await k.createMediaKeys());e.src='/tone.wav?gain=${gain}';setTimeout(()=>e.play().catch(()=>{}),300);})();</script>`,
       // A page that already routes the element through Web Audio owns it; a second source node would throw.
@@ -176,6 +180,17 @@ async function main() {
     };
     const open = async (pathname) => {
       await command('Target.createTarget', { url: `http://127.0.0.1:${site.port}${pathname}` });
+    };
+    // Opens a page and returns a CDP session so the test can drive it.
+    const openDriven = async (pathname) => {
+      const { targetId } = await command('Target.createTarget', { url: `http://127.0.0.1:${site.port}${pathname}` });
+      const { sessionId } = await command('Target.attachToTarget', { targetId, flatten: true });
+      return sessionId;
+    };
+    const inPage = async (sessionId, expression) => {
+      const result = await command('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }, sessionId);
+      if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description || 'page evaluate failed');
+      return result.result.value;
     };
 
     // Fresh install opens the welcome page and seeds the UI language from the browser.
@@ -260,6 +275,27 @@ async function main() {
     check('5.1 media keeps its centre (dialogue) channel',
       status.autoActive === true && Number(status.signalTickCount) > 20 && Number(status.averageInputDb) > -40,
       { signalTicks: status.signalTickCount, inputDb: status.averageInputDb });
+
+    // A paused element the page removes and inserts again keeps a path to the speakers.
+    const parked = await openDriven('/reattach?gain=0.5');
+    status = await waitStatus('/reattach', (s) => s.autoActive && Number(s.signalTickCount) > 10);
+    const ticksBeforeDetach = Number(status.signalTickCount);
+    check('re-attach fixture attaches', status.autoActive === true, status.auto);
+    await inPage(parked, 'window.detach()');
+    status = await waitStatus('/reattach', (s) => s.auto && s.auto.attachedCount === 0, 8000);
+    check('paused element removed from the page is released', status.auto?.attachedCount === 0, status.auto);
+    await inPage(parked, 'window.reattach()');
+    status = await waitStatus('/reattach', (s) => s.autoActive
+      && s.lastSignalAgeMs != null
+      && Number(s.lastSignalAgeMs) < 1500
+      && Number(s.signalTickCount) > ticksBeforeDetach);
+    check('element inserted again is reconnected, not silenced',
+      status.autoActive === true
+        && status.lastSignalAgeMs != null
+        && Number(status.lastSignalAgeMs) < 1500
+        && Number(status.signalTickCount) > ticksBeforeDetach
+        && !status.auto?.blockedReasons?.['page-audio-graph'],
+      { lastSignalAgeMs: status.lastSignalAgeMs, ticksBeforeDetach, signalTicks: status.signalTickCount, auto: status.auto });
 
     // 6b. Protected media and page-owned graphs are declined, never silenced.
     await open('/drm?gain=0.8');
