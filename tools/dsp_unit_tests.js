@@ -34,7 +34,7 @@ assert('default settings retain independent full-strength controls', DEFAULT_SET
 assert('default settings use the balanced loudness target', DEFAULT_SETTINGS.targetLoudnessDb === -19);
 assert('target loudness is clamped to the supported safe range', normalizeSettings({ targetLoudnessDb: -30 }).targetLoudnessDb === -22 && normalizeSettings({ targetLoudnessDb: -10 }).targetLoudnessDb === -16);
 assert('K-weighting constants remain the BS.1770 biquad approximation', K_WEIGHTING_PARAMS.shelfGainDb > 3.9 && K_WEIGHTING_PARAMS.highpassFrequencyHz > 38);
-assert('programme controller exposes its runtime policy revision', POLICY_REVISION === 'uniform-shortform-v1');
+assert('programme controller exposes its runtime policy revision', POLICY_REVISION === 'uniform-shortform-v2');
 
 const gateOpen = computeSignalGateActive({ wasActive: false, energyDb: -60, peak: 0.001 });
 const gateCloseHeld = computeSignalGateActive({ wasActive: true, energyDb: -65, peak: 0.0003 });
@@ -93,6 +93,17 @@ const loud = gain({ programmeDb: -12, momentaryDb: -12, fastDb: -12, peakDb: -6 
 assert('loud programme receives downward correction', loud.targetGainDb < -5.5 && loud.targetGainDb > -7, JSON.stringify(loud));
 const quiet = gain({ programmeDb: -35, momentaryDb: -35, fastDb: -35, peakDb: -24 });
 assert('quiet programme receives strong upward correction', quiet.targetGainDb > 13 && quiet.targetGainDb < 16, JSON.stringify(quiet));
+const dip = { momentaryDb: -34, fastDb: -34, peakDb: -30 };
+const dipFree = gain(dip);
+const dipHeld = gain({ ...dip, liftHoldDb: -19 });
+const dipLearned = gain({ ...dip, liftHoldDb: -19, liftHoldMarginDb: 2 });
+assert('a dip without a hold level is lifted as before', close(dipFree.dynamicsCorrectionDb, 0.92 * 14), JSON.stringify(dipFree));
+assert('a held dip is lifted only as far as the hold margin', close(dipHeld.dynamicsCorrectionDb, 0.92 * 5), JSON.stringify(dipHeld));
+assert('a learned pause level is lifted least', close(dipLearned.dynamicsCorrectionDb, 0.92 * 1), JSON.stringify(dipLearned));
+assert('a hold level below the momentary level changes nothing', close(gain({ ...dip, liftHoldDb: -50 }).dynamicsCorrectionDb, dipFree.dynamicsCorrectionDb));
+const loudWithHold = gain({ momentaryDb: -9, fastDb: -9, peakDb: -4, liftHoldDb: -9 });
+const loudNoHold = gain({ momentaryDb: -9, fastDb: -9, peakDb: -4 });
+assert('the hold level never changes downward correction', close(loudWithHold.targetGainDb, loudNoHold.targetGainDb), JSON.stringify(loudWithHold));
 const strongParams = createProgrammeParams(-16);
 const strongQuiet = computeTargetGainDb({
   enabled: true,

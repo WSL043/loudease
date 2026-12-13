@@ -1,0 +1,134 @@
+{
+  "note": "Optional local recordings for tools/pause_hold_evaluation.js. Nothing here is downloaded automatically and no audio is committed.",
+  "prepare": "ffmpeg -ss <startSeconds> -t <durationSeconds> -i <url> -vn -ac 2 -ar 48000 -f f32le tmp/pause-hold-corpus/<file>",
+  "entries": [
+    {
+      "file": "librivox_en.f32",
+      "kind": "speech",
+      "url": "https://archive.org/download/art_of_war_librivox/art_of_war_01-02_sun_tzu.mp3",
+      "startSeconds": 20,
+      "durationSeconds": 150,
+      "attribution": "LibriVox, The Art of War (Internet Archive item art_of_war_librivox)",
+      "scope": "Local evaluation only; the audio is not redistributed. LibriVox recordings are dedicated to the public domain."
+    },
+    {
+      "file": "librivox_ja.f32",
+      "kind": "speech",
+      "url": "https://archive.org/download/botchan_1310_librivox/botchan_01_natsume.mp3",
+      "startSeconds": 30,
+      "durationSeconds": 150,
+      "attribution": "LibriVox, Botchan chapter 1 (Internet Archive item botchan_1310_librivox)",
+      "scope": "Local evaluation only; the audio is not redistributed. LibriVox recordings are dedicated to the public domain.",
+      "noiseMix": true
+    },
+    {
+      "file": "librivox_poem.f32",
+      "kind": "speech",
+      "url": "https://archive.org/download/short_poetry_001_librivox/good_news_from_ghent_browning_ks.mp3",
+      "startSeconds": 5,
+      "durationSeconds": 120,
+      "attribution": "LibriVox, Short Poetry Collection 001 (Internet Archive item short_poetry_001_librivox)",
+      "scope": "Local evaluation only; the audio is not redistributed. LibriVox recordings are dedicated to the public domain.",
+      "noiseMix": true
+    },
+    {
+      "file": "jfk_speech.f32",
+      "kind": "speech",
+      "url": "https://archive.org/download/8dd02d01-91b4-489b-9411-d66e0d227454/732e402b63a1d32c5a06793adce51f669951755075a5a73a11f8216a6c6c68c3.mp3",
+      "startSeconds": 120,
+      "durationSeconds": 150,
+      "attribution": "John F. Kennedy, Rice University address, 1962 (Internet Archive item 8dd02d01-91b4-489b-9411-d66e0d227454)",
+      "scope": "Local evaluation only; the audio is not redistributed. Public speech with audience and open-air noise; rights as stated on the item page."
+    },
+    {
+      "file": "fdr_radio.f32",
+      "kind": "speech",
+      "url": "https://archive.org/download/FdrFiresideChat_740/FDR_First_Fireside_Chat_3-12-33-1_2.mp3",
+      "startSeconds": 60,
+      "durationSeconds": 150,
+      "attribution": "Franklin D. Roosevelt, first fireside chat, 1933 (Internet Archive item FdrFiresideChat_740)",
+      "scope": "Local evaluation only; the audio is not redistributed. Old radio recording with steady noise; rights as stated on the item page."
+    },
+    {
+      "file": "newsreel_1951.f32",
+      "kind": "film",
+      "url": "https://archive.org/download/DuckandC1951/DuckandC1951.mp4",
+      "startSeconds": 20,
+      "durationSeconds": 150,
+      "attribution": "Duck and Cover, 1951 (Internet Archive item DuckandC1951, Prelinger Archives)",
+      "scope": "Local evaluation only; the audio is not redistributed. Narration with music; rights as stated on the item page."
+    },
+    {
+      "file": "film_a.f32",
+      "kind": "film",
+      "url": "https://archive.org/download/NightOfTheLivingDead-MPEG/NightOfTheLivingDead.mp3",
+      "startSeconds": 600,
+      "durationSeconds": 170,
+      "attribution": "Night of the Living Dead, 1968 (Internet Archive item NightOfTheLivingDead-MPEG)",
+      "scope": "Local evaluation only; the audio is not redistributed. Film soundtrack; rights as stated on the item page."
+    },
+    {
+      "file": "film_b.f32",
+      "kind": "film",
+      "url": "https://archive.org/download/NightOfTheLivingDead-MPEG/NightOfTheLivingDead.mp3",
+      "startSeconds": 2700,
+      "durationSeconds": 170,
+      "attribution": "Night of the Living Dead, 1968 (Internet Archive item NightOfTheLivingDead-MPEG)",
+      "scope": "Local evaluation only; the audio is not redistributed. Film soundtrack; rights as stated on the item page."
+    },
+    {
+      "file": "beethoven5.f32",
+      "kind": "music",
+      "url": "https://archive.org/download/SymphonyNo.5InCMinorOp.67I.AllegroConBrio/Symphony%20No.%205%20in%20C%20Minor%2C%20Op.%2067%20-%20I.%20Allegro%20con%20brio.mp3",
+      "startSeconds": 0,
+      "durationSeconds": 170,
+      "attribution": "Beethoven, Symphony No. 5, first movement (Internet Archive item SymphonyNo.5InCMinorOp.67I.AllegroConBrio)",
+      "scope": "Local evaluation only; the audio is not redistributed. Orchestral music with wide dynamics; public domain mark on the item page."
+    },
+    {
+      "file": "electronic.f32",
+      "kind": "music",
+      "url": "https://archive.org/download/fixture/12-dredge_vbr.mp3",
+      "startSeconds": 20,
+      "durationSeconds": 150,
+      "attribution": "Scrap Heap, Fixture, track 12 \"Dredge\" (Internet Archive item fixture)",
+      "scope": "Local evaluation only; the audio is not redistributed. Dense modern music; public domain dedication on the item page. The track ends before the requested duration."
+    },
+    {
+      "file": "jazz_1922_78rpm.f32",
+      "kind": "music",
+      "url": "https://archive.org/download/78_orys-creole-trombone_kid-orys-sunshine-orchestra-papa-mutt-carey-kid-ory-dink-joh_gbia0215087a/ORY%27S%20CREOLE%20TROMBONE%20-%20KID%20ORY%27S%20SUNSHINE%20ORCHESTRA.mp3",
+      "startSeconds": 5,
+      "durationSeconds": 150,
+      "attribution": "Kid Ory's Sunshine Orchestra, Ory's Creole Trombone, 1922 (Internet Archive, Great 78 Project)",
+      "scope": "Local evaluation only; the audio is not redistributed. 78 rpm transfer with heavy surface noise; rights as stated on the item page."
+    },
+    {
+      "file": "osr_en.f32",
+      "kind": "speech",
+      "url": "https://www.voiptroubleshooter.com/open_speech/american/OSR_us_000_0010_8k.wav",
+      "startSeconds": 0,
+      "durationSeconds": 60,
+      "attribution": "Open Speech Repository",
+      "scope": "Local evaluation only; the audio is not redistributed. Same source as tools/quality-corpus.json; research use with attribution."
+    },
+    {
+      "file": "osr_cn.f32",
+      "kind": "speech",
+      "url": "https://www.voiptroubleshooter.com/open_speech/chinese/OSR_cn_000_0072_8k.wav",
+      "startSeconds": 0,
+      "durationSeconds": 60,
+      "attribution": "Open Speech Repository",
+      "scope": "Local evaluation only; the audio is not redistributed. Same source as tools/quality-corpus.json; research use with attribution."
+    },
+    {
+      "file": "piano.f32",
+      "kind": "music",
+      "url": "https://www.kozco.com/tech/piano2.wav",
+      "startSeconds": 0,
+      "durationSeconds": 60,
+      "attribution": "Koz, Sound Tests & Clips",
+      "scope": "Local evaluation only; the audio is not redistributed. Same source as tools/quality-corpus.json; no redistribution grant assumed."
+    }
+  ]
+}

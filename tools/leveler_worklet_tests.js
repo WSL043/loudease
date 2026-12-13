@@ -343,6 +343,39 @@ assert(
   JSON.stringify(latest(strongTarget))
 );
 
+// Speech-like bursts with a noisy pause every two seconds: the level the
+// programme keeps pausing at is learned, and is no longer lifted in each pause.
+const pauseHold = new ProcessorClass();
+configure(pauseHold);
+const burstsWithPauses = (sampleIndex) => {
+  const seconds = sampleIndex / SAMPLE_RATE;
+  return ((seconds % 2) < 1.2 ? 0.1 : 0.01) * Math.sin(2 * Math.PI * 997 * sampleIndex / SAMPLE_RATE);
+};
+const pauseHoldLead = renderGenerated(pauseHold, 30, burstsWithPauses);
+const pauseHoldStates = states(pauseHold);
+const pauseEndGainDb = Number(pauseHoldStates.at(-1)?.currentGainDb);
+const burstGainDb = Number(pauseHoldStates.at(-11)?.currentGainDb);
+assert(
+  'noise in recurring pauses is held instead of lifted',
+  Number.isFinite(pauseEndGainDb) && pauseEndGainDb - burstGainDb < 3
+    && Number.isFinite(pauseHoldStates.at(-1)?.pauseFloorInputDb)
+    && Number(pauseHoldStates.at(-1)?.pauseCount) >= 3,
+  JSON.stringify({ burstGainDb, pauseEndGainDb, floor: pauseHoldStates.at(-1)?.pauseFloorInputDb, count: pauseHoldStates.at(-1)?.pauseCount })
+);
+render(pauseHold, 3, 0.01, pauseHoldLead.sampleCount);
+assert(
+  'a sustained passage at the learned pause level is still lifted',
+  Number(latest(pauseHold).currentGainDb) > 12,
+  JSON.stringify({ gainDb: latest(pauseHold).currentGainDb })
+);
+configure(pauseHold, {}, { configSequence: 2, programmeKey: 'programme-b' });
+render(pauseHold, 0.5, 0.1);
+assert(
+  'a new programme forgets the learned pause level',
+  latest(pauseHold).pauseFloorInputDb === null && latest(pauseHold).pauseCount === 0,
+  JSON.stringify({ floor: latest(pauseHold).pauseFloorInputDb, count: latest(pauseHold).pauseCount })
+);
+
 const muted = new ProcessorClass();
 configure(muted, {}, { playerMuted: true });
 const mutedOut = render(muted, 0.5, 0.2);

@@ -4,7 +4,7 @@
   }
 
   const DB_FLOOR_ENERGY = 1e-12;
-  const POLICY_REVISION = 'uniform-shortform-v1';
+  const POLICY_REVISION = 'uniform-shortform-v2';
   const DEFAULT_PARAMS = Object.freeze({
     programmeTargetDb: -19,
     absoluteGateDb: -70,
@@ -18,6 +18,7 @@
     maxDynamicsLiftDb: 16,
     dynamicsLiftFloorDb: -48,
     dynamicsLiftFloorKneeDb: 8,
+    liftHoldMarginDb: 6,
     fastCutMarginDb: 3,
     maxCutDb: 24,
     maxLiftDb: 25,
@@ -182,8 +183,19 @@
       liftScale
     ) * confidence;
 
+    // Upward dynamics follow the loudest recent moment minus a margin, so a
+    // short dip such as a pause between sentences is not lifted like a
+    // sustained quiet passage. Without liftHoldDb this is the momentary level.
+    const liftLevelDb = Math.max(
+      momentaryDb,
+      finite(input.liftHoldDb, momentaryDb)
+        - Math.max(0, finite(input.liftHoldMarginDb, options.liftHoldMarginDb))
+    );
+    const dynamicsLevelDb = momentaryDb > programmeDb
+      ? momentaryDb
+      : Math.min(programmeDb, liftLevelDb);
     const dynamicsErrorDb = applyDeadband(
-      -(momentaryDb - programmeDb),
+      -(dynamicsLevelDb - programmeDb),
       options.dynamicsDeadbandDb
     );
     let dynamicsCorrectionDb = scaleByDirection(

@@ -4,6 +4,21 @@ const STATE_REPORT_INTERVAL_FRAMES = 5;
 const HISTORY_SIZE = 150;
 const MOMENTARY_FRAMES = 20;
 const SHORT_TERM_FRAMES = 150;
+// Quiet lift waits after the last louder moment: briefly for a level this
+// programme has not paused at before, longer for a level learned from pauses.
+const LIFT_HOLD_FRAMES = 25;
+const LIFT_HOLD_LEARNED_FRAMES = 100;
+const LIFT_HOLD_LEARNED_MARGIN_DB = 2;
+// A pause is a dip this far under the recent level that ends, by the sound
+// coming back, within the frame limits. Its lowest level is the pause floor.
+const PAUSE_DIP_DB = 10;
+const PAUSE_MIN_FRAMES = 10;
+const PAUSE_MAX_FRAMES = 75;
+const PAUSE_FLOOR_MIN_DB = -60;
+// Room noise is steady, so real pauses bottom out at nearly the same level.
+const PAUSE_FLOOR_MATCH_DB = 4;
+const PAUSE_FLOOR_BAND_DB = 6;
+const PAUSE_FLOOR_KNEE_DB = 6;
 const PROGRAMME_BLOCK_STRIDE_FRAMES = 5;
 // Bounded rollback for player-state messages that trail captured PCM. This is
 // measurement history, not added audio latency (the audio delay stays 5 ms).
@@ -57,6 +72,15 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
     this.outputPeakHistory = new Float32Array(HISTORY_SIZE);
     this.historyIndex = 0;
     this.historyCount = 0;
+    this.liftHoldHistory = new Float64Array(LIFT_HOLD_LEARNED_FRAMES);
+    this.liftHoldIndex = 0;
+    this.liftHoldCount = 0;
+    this.liftHoldDb = -120;
+    this.liftHoldMarginDb = PROGRAMME_PARAMS.liftHoldMarginDb;
+    this.pauseFloorDb = null;
+    this.pauseCount = 0;
+    this.dipFrames = 0;
+    this.dipMinDb = Infinity;
     this.programmeEstimator = new ProgrammeLoudnessEstimator();
     this.programmeParams = PROGRAMME_PARAMS;
     this.programmeState = this.programmeEstimator.snapshot();
@@ -232,6 +256,9 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
     // programme release. Downward attack and both peak protections still win.
     this.volumeRecoverySamples = Math.round(sampleRate * 0.5);
     this.historyCount = 0;
+    this.liftHoldCount = 0;
+    this.dipFrames = 0;
+    this.dipMinDb = Infinity;
     this.frameSamples = 0;
     this.inputEnergySum = this.inputPeak = this.sourceInputPeak = 0;
     this.outputEnergySum = this.outputPeak = 0;
@@ -259,6 +286,11 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
     this.outputPeakHistory.fill(0);
     this.historyIndex = 0;
     this.historyCount = 0;
+    this.liftHoldCount = 0;
+    this.pauseFloorDb = null;
+    this.pauseCount = 0;
+    this.dipFrames = 0;
+    this.dipMinDb = Infinity;
     this.programmeEstimator.reset();
     this.volumeCheckpointCount = 0;
     this.volumeRecoverySamples = 0;
@@ -310,6 +342,58 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
     return maximum;
   }
 
+  // Sets liftHoldDb and liftHoldMarginDb for this frame and learns the pause
+  // floor. Measurement only: the audio path and downward control are untouched.
+  updateLiftHold(momentaryEnergy, momentaryDb, fastDb) {
+    this.liftHoldHistory[this.liftHoldIndex] = momentaryEnergy;
+    this.liftHoldIndex = (this.liftHoldIndex + 1) % LIFT_HOLD_LEARNED_FRAMES;
+    this.liftHoldCount = Math.min(LIFT_HOLD_LEARNED_FRAMES, this.liftHoldCount + 1);
+    let shortMaximum = 0;
+    let longMaximum = 0;
+    for (let index = 0; index < this.liftHoldCount; index += 1) {
+      const value = this.liftHoldHistory[
+        (this.liftHoldIndex - 1 - index + LIFT_HOLD_LEARNED_FRAMES) % LIFT_HOLD_LEARNED_FRAMES
+      ];
+      if (value > longMaximum) longMaximum = value;
+      if (index < LIFT_HOLD_FRAMES && value > shortMaximum) shortMaximum = value;
+    }
+    const shortDb = energyToDb(shortMaximum);
+    const longDb = energyToDb(longMaximum);
+
+    if (momentaryDb < longDb - PAUSE_DIP_DB) {
+      this.dipFrames += 1;
+      if (fastDb < this.dipMinDb) this.dipMinDb = fastDb;
+    } else {
+      if (this.dipFrames >= PAUSE_MIN_FRAMES && this.dipFrames <= PAUSE_MAX_FRAMES
+        && this.dipMinDb >= PAUSE_FLOOR_MIN_DB) {
+        if (this.pauseFloorDb === null || this.dipMinDb < this.pauseFloorDb - PAUSE_FLOOR_MATCH_DB) {
+          // First dip, or a clearly deeper one: start again from it.
+          this.pauseFloorDb = this.dipMinDb;
+          this.pauseCount = 1;
+        } else if (this.dipMinDb <= this.pauseFloorDb + PAUSE_FLOOR_MATCH_DB) {
+          this.pauseFloorDb += (this.dipMinDb - this.pauseFloorDb) * 0.25;
+          this.pauseCount += 1;
+        }
+        // A shallower dip did not reach the floor and says nothing about it.
+      }
+      this.dipFrames = 0;
+      this.dipMinDb = Infinity;
+    }
+
+    // One short dip may be a soft note; trust the floor from the second on.
+    let learned = 0;
+    if (this.pauseFloorDb !== null) {
+      learned = clamp((this.pauseCount - 1) / 2, 0, 1) * clamp(
+        (this.pauseFloorDb + PAUSE_FLOOR_BAND_DB + PAUSE_FLOOR_KNEE_DB - momentaryDb) / PAUSE_FLOOR_KNEE_DB,
+        0,
+        1
+      );
+    }
+    this.liftHoldDb = shortDb + ((longDb - shortDb) * learned);
+    this.liftHoldMarginDb = this.programmeParams.liftHoldMarginDb
+      + ((LIFT_HOLD_LEARNED_MARGIN_DB - this.programmeParams.liftHoldMarginDb) * learned);
+  }
+
   volumeDb() {
     if (!this.respectPlayerVolume || !this.playerVolumeReliable || this.playerVolumeCap <= 0.001) return 0;
     return Math.min(0, linearToDb(this.playerVolumeCap));
@@ -334,6 +418,11 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
     const instantSourceDb = energyToDb(sourceEnergy);
     const momentarySourceEnergy = this.meanLast(this.energyHistory, MOMENTARY_FRAMES);
     const momentarySourceDb = energyToDb(momentarySourceEnergy);
+    this.updateLiftHold(
+      momentarySourceEnergy,
+      momentarySourceDb,
+      energyToDb(this.meanLast(this.energyHistory, 5))
+    );
     const shortTermSourceDb = energyToDb(this.meanLast(this.energyHistory, SHORT_TERM_FRAMES));
     const fastSourceDb = Math.max(instantSourceDb, energyToDb(this.meanLast(this.energyHistory, 5)));
     const outputMomentaryDb = energyToDb(this.meanLast(this.outputEnergyHistory, MOMENTARY_FRAMES));
@@ -356,6 +445,8 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
       this.controlInput.programmeDb = this.programmeState.programmeDb;
       this.controlInput.confidence = this.programmeState.confidence;
       this.controlInput.momentaryDb = momentarySourceDb;
+      this.controlInput.liftHoldDb = this.liftHoldDb;
+      this.controlInput.liftHoldMarginDb = this.liftHoldMarginDb;
       this.controlInput.fastDb = fastSourceDb;
       this.controlInput.peakDb = linearToDb(this.inputPeak);
       this.controlInput.limiterCeilingDb = this.baseCeilingDb();
@@ -434,6 +525,9 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
         quietDeficitDb: programmeDb == null ? 0 : Math.max(0, this.programmeParams.programmeTargetDb - programmeDb),
         targetLoudnessDb: this.programmeParams.programmeTargetDb,
         requestedLiftDb,
+        liftHoldInputDb: this.liftHoldDb + volumeDb,
+        pauseFloorInputDb: this.pauseFloorDb === null ? null : this.pauseFloorDb + volumeDb,
+        pauseCount: this.pauseCount,
         signalActive: this.signalActive,
         signalTickCount: this.signalTickCount,
         silentTickCount: this.silentTickCount,
