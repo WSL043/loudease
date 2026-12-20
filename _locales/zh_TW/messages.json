@@ -344,69 +344,340 @@
   "actionTitlePaused": {
     "message": "LoudEase — 已暫停"
   },
-  "generalTab": { "message": "一般" },
-  "sitesTab": { "message": "網站規則" },
-  "diagnosticsTab": { "message": "支援與診斷" },
-  "captureGestureTitle": { "message": "大多數網站自動生效" },
-  "captureGestureHelp": { "message": "LoudEase 會自動平衡正在播放的影片與音訊，無需點擊。遇到 Chrome 保護的音訊（跨來源、DRM 或頁面自建 Web Audio）時，在該分頁開啟一次 LoudEase 即可改用整頁接管。輕量本機觀察器只讀取頁面媒體狀態；瀏覽與音訊資料不會傳送給開發者。" },
-  "generalHelp": { "message": "設定擴充功能的預設外觀和行為。" },
-  "appearanceHeading": { "message": "外觀" },
-  "languageLabel": { "message": "語言" },
-  "languageHelp": { "message": "用於擴充功能視窗和設定頁面。" },
-  "appearanceLabel": { "message": "主題" },
-  "appearanceHelp": { "message": "跟隨系統，或選擇淺色、深色。" },
-  "themeSystem": { "message": "跟隨系統" },
-  "themeLight": { "message": "淺色" },
-  "themeDark": { "message": "深色" },
-  "switchToDarkTheme": { "message": "切換到深色主題" },
-  "switchToLightTheme": { "message": "切換到淺色主題" },
-  "defaultBalanceHeading": { "message": "所有網站的預設平衡" },
-  "enabledHelp": { "message": "分頁接管後保持音量平衡。" },
-  "playerLimitShort": { "message": "尊重播放器音量" },
-  "resetHelp": { "message": "清除全域變更和全部網站規則。" },
-  "resetAction": { "message": "重設" },
-  "siteRulesHelp": { "message": "依網站網域覆寫全域預設強度。" },
-  "globalDefaultsHelp": { "message": "套用於所有已接管網站；網站規則可個別覆寫。" },
-  "supportReportHelp": { "message": "產生已去識別化的報告，用於問題回報和支援。" },
-  "openIssue": { "message": "回報問題" },
-  "tabLabel": { "message": "分頁" },
-  "reportPrivacyLabel": { "message": "報告隱私界線" },
-  "voluntaryReportLabel": { "message": "自願回報" },
-  "helpImproveHeading": { "message": "協助改進 LoudEase" },
-  "voluntaryReportHelp": { "message": "不會自動傳送任何內容。請先查看本機報告，再決定是否提交至 GitHub。" },
-  "noAudioShared": { "message": "不包含音訊" },
-  "noUrlsShared": { "message": "不包含網址或網站名稱" },
-  "noAccountDataShared": { "message": "不包含帳戶識別資訊" },
-  "shareListeningFeedback": { "message": "分享聽感回饋" },
-  "shareReport": { "message": "複製報告並開啟 GitHub" },
-  "previewReport": { "message": "預覽包含的資料" },
-  "technicalDiagnostics": { "message": "技術診斷" },
-  "technicalDiagnosticsHelp": { "message": "用於疑難排解的即時連線詳情。" },
-  "reportCopiedOpenIssue": { "message": "報告已複製，請貼到 GitHub 表單中。" },
-  "feedbackOpened": { "message": "已開啟聽感回饋表。" },
-  "targetLoudnessLabel": { "message": "目標響度" },
-  "targetLoudnessHelp": { "message": "調整平衡後的音量基準，數值越高越強勁。" },
-  "siteTargetLoudnessHelp": { "message": "為這個網站單獨設定平衡後的音量基準。" },
-  "targetModeGentle": { "message": "舒緩" },
-  "targetModeBalanced": { "message": "平衡" },
-  "targetModeStrong": { "message": "強勁" },
-  "liftBlockedVolumeConflict": { "message": "多個播放器的音量不同，安靜聲音提升已暫停。" },
-  "liftBlockedVolumeUnknown": { "message": "正在等待可靠的播放器音量，安靜聲音暫不提升。" },
-  "supportLoudEase": { "message": "支持 LoudEase" },
-  "supportLoudEaseHeading": { "message": "LoudEase 對你有幫助嗎？" },
-  "supportLoudEaseHelp": { "message": "真實的商店評價或 GitHub Star 能幫助其他使用者找到專案；不提供獎勵，也不要求好評。" },
-  "rateStore": { "message": "在 Chrome 商店評價" },
-  "starGitHub": { "message": "在 GitHub 點 Star" },
-  "storeReviewOpened": { "message": "已開啟 Chrome 商店評價頁。" },
-  "githubOpened": { "message": "已開啟 GitHub 專案頁。" },
-  "appStoreName": { "message": "LoudEase：自動音量平衡器" },
-  "autoSiteLabel": { "message": "自動平衡此網站的音量，無需點擊。" },
-  "statusAutoReady": { "message": "自動模式已開啟" },
-  "welcomeTitle": { "message": "LoudEase 已就緒" },
-  "welcomeLead": { "message": "無需設定。播放影片或音樂，LoudEase 會自動拉平突然的廣告大聲與聽不清的小聲對白。" },
-  "welcomeStep1": { "message": "開啟任一影片或音樂頁面並按下播放。" },
-  "welcomeStep2": { "message": "看工具列圖示上的 ON，表示 LoudEase 正在平衡目前分頁。" },
-  "welcomeStep3": { "message": "在拼圖圖示選單中固定 LoudEase，圖示就會一直顯示。" },
-  "welcomeNote": { "message": "音訊只在你的裝置上處理。若某個網站的音訊無法自動接入，在該分頁開啟一次 LoudEase 即可改用整頁接管。" },
-  "noticeFullTabCapture": { "message": "此網站的音訊無法自動接入，因此正在使用整頁接管。" }
+  "generalTab": {
+    "message": "一般"
+  },
+  "sitesTab": {
+    "message": "網站規則"
+  },
+  "diagnosticsTab": {
+    "message": "支援與診斷"
+  },
+  "captureGestureTitle": {
+    "message": "大多數網站自動生效"
+  },
+  "captureGestureHelp": {
+    "message": "LoudEase 會自動平衡正在播放的影片與音訊，無需點擊。遇到 Chrome 保護的音訊（跨來源、DRM 或頁面自建 Web Audio）時，在該分頁開啟一次 LoudEase 即可改用整頁接管。輕量本機觀察器只讀取頁面媒體狀態；瀏覽與音訊資料不會傳送給開發者。"
+  },
+  "generalHelp": {
+    "message": "設定擴充功能的預設外觀和行為。"
+  },
+  "appearanceHeading": {
+    "message": "外觀"
+  },
+  "languageLabel": {
+    "message": "語言"
+  },
+  "languageHelp": {
+    "message": "用於擴充功能視窗和設定頁面。"
+  },
+  "appearanceLabel": {
+    "message": "主題"
+  },
+  "appearanceHelp": {
+    "message": "跟隨系統，或選擇淺色、深色。"
+  },
+  "themeSystem": {
+    "message": "跟隨系統"
+  },
+  "themeLight": {
+    "message": "淺色"
+  },
+  "themeDark": {
+    "message": "深色"
+  },
+  "switchToDarkTheme": {
+    "message": "切換到深色主題"
+  },
+  "switchToLightTheme": {
+    "message": "切換到淺色主題"
+  },
+  "defaultBalanceHeading": {
+    "message": "所有網站的預設平衡"
+  },
+  "enabledHelp": {
+    "message": "分頁接管後保持音量平衡。"
+  },
+  "playerLimitShort": {
+    "message": "尊重播放器音量"
+  },
+  "resetHelp": {
+    "message": "清除全域變更和全部網站規則。"
+  },
+  "resetAction": {
+    "message": "重設"
+  },
+  "siteRulesHelp": {
+    "message": "依網站網域覆寫全域預設強度。"
+  },
+  "globalDefaultsHelp": {
+    "message": "套用於所有已接管網站；網站規則可個別覆寫。"
+  },
+  "supportReportHelp": {
+    "message": "產生已去識別化的報告，用於問題回報和支援。"
+  },
+  "openIssue": {
+    "message": "回報問題"
+  },
+  "tabLabel": {
+    "message": "分頁"
+  },
+  "reportPrivacyLabel": {
+    "message": "報告隱私界線"
+  },
+  "voluntaryReportLabel": {
+    "message": "自願回報"
+  },
+  "helpImproveHeading": {
+    "message": "協助改進 LoudEase"
+  },
+  "voluntaryReportHelp": {
+    "message": "不會自動傳送任何內容。請先查看本機報告，再決定是否提交至 GitHub。"
+  },
+  "noAudioShared": {
+    "message": "不包含音訊"
+  },
+  "noUrlsShared": {
+    "message": "不包含網址或網站名稱"
+  },
+  "noAccountDataShared": {
+    "message": "不包含帳戶識別資訊"
+  },
+  "shareListeningFeedback": {
+    "message": "分享聽感回饋"
+  },
+  "shareReport": {
+    "message": "複製報告並開啟 GitHub"
+  },
+  "previewReport": {
+    "message": "預覽包含的資料"
+  },
+  "technicalDiagnostics": {
+    "message": "技術診斷"
+  },
+  "technicalDiagnosticsHelp": {
+    "message": "用於疑難排解的即時連線詳情。"
+  },
+  "reportCopiedOpenIssue": {
+    "message": "報告已複製，請貼到 GitHub 表單中。"
+  },
+  "feedbackOpened": {
+    "message": "已開啟聽感回饋表。"
+  },
+  "targetLoudnessLabel": {
+    "message": "目標響度"
+  },
+  "targetLoudnessHelp": {
+    "message": "調整平衡後的音量基準，數值越高越強勁。"
+  },
+  "siteTargetLoudnessHelp": {
+    "message": "為這個網站單獨設定平衡後的音量基準。"
+  },
+  "targetModeGentle": {
+    "message": "舒緩"
+  },
+  "targetModeBalanced": {
+    "message": "平衡"
+  },
+  "targetModeStrong": {
+    "message": "強勁"
+  },
+  "liftBlockedVolumeConflict": {
+    "message": "多個播放器的音量不同，安靜聲音提升已暫停。"
+  },
+  "liftBlockedVolumeUnknown": {
+    "message": "正在等待可靠的播放器音量，安靜聲音暫不提升。"
+  },
+  "supportLoudEase": {
+    "message": "支持 LoudEase"
+  },
+  "supportLoudEaseHeading": {
+    "message": "LoudEase 對你有幫助嗎？"
+  },
+  "supportLoudEaseHelp": {
+    "message": "真實的商店評價或 GitHub Star 能幫助其他使用者找到專案；不提供獎勵，也不要求好評。"
+  },
+  "rateStore": {
+    "message": "在 Chrome 商店評價"
+  },
+  "starGitHub": {
+    "message": "在 GitHub 點 Star"
+  },
+  "storeReviewOpened": {
+    "message": "已開啟 Chrome 商店評價頁。"
+  },
+  "githubOpened": {
+    "message": "已開啟 GitHub 專案頁。"
+  },
+  "appStoreName": {
+    "message": "LoudEase：自動音量平衡器"
+  },
+  "autoSiteLabel": {
+    "message": "自動平衡此網站的音量，無需點擊。"
+  },
+  "statusAutoReady": {
+    "message": "自動模式已開啟"
+  },
+  "welcomeTitle": {
+    "message": "LoudEase 已就緒"
+  },
+  "welcomeLead": {
+    "message": "無需設定。播放影片或音樂，LoudEase 會自動拉平突然的廣告大聲與聽不清的小聲對白。"
+  },
+  "welcomeStep1": {
+    "message": "開啟任一影片或音樂頁面並按下播放。"
+  },
+  "welcomeStep2": {
+    "message": "看工具列圖示上的 ON，表示 LoudEase 正在平衡目前分頁。"
+  },
+  "welcomeStep3": {
+    "message": "在拼圖圖示選單中固定 LoudEase，圖示就會一直顯示。"
+  },
+  "welcomeNote": {
+    "message": "音訊只在你的裝置上處理。若某個網站的音訊無法自動接入，在該分頁開啟一次 LoudEase 即可改用整頁接管。"
+  },
+  "noticeFullTabCapture": {
+    "message": "此網站的音訊無法自動接入，因此正在使用整頁接管。"
+  },
+  "modeHeading": {
+    "message": "聆聽模式"
+  },
+  "modeBalanced": {
+    "message": "平衡"
+  },
+  "modeSpeech": {
+    "message": "人聲"
+  },
+  "modeNight": {
+    "message": "夜間"
+  },
+  "modeMusic": {
+    "message": "音樂"
+  },
+  "modeCustom": {
+    "message": "自訂"
+  },
+  "modeGlobalHelp": {
+    "message": "為所有網站選擇預設音訊處理模式。"
+  },
+  "modeSiteHelp": {
+    "message": "為此網站指定專屬音訊處理模式。"
+  },
+  "playerVolumeBadge": {
+    "message": "播放器 % ( dB)"
+  },
+  "autoActiveNoteTitle": {
+    "message": "一般網頁自動平衡"
+  },
+  "autoActiveNoteHelp": {
+    "message": "一般網頁影音會自動生效。遇到受保護或純 WebAudio 頁面時，開啟彈出視窗即可使用分頁擷取。"
+  },
+  "playbackHeading": {
+    "message": "播放與音量保護"
+  },
+  "playbackHelp": {
+    "message": "控制 LoudEase 在瀏覽器中的預設運作與音量行為。"
+  },
+  "autoModeGlobalLabel": {
+    "message": "一般網站自動平衡"
+  },
+  "autoModeGlobalHelp": {
+    "message": "開啟 YouTube、Bilibili、Podcast 等網頁即可自動生效，無需逐個分頁點擊。"
+  },
+  "playerLimitDetailedHelp": {
+    "message": "開啟時遵循網頁內音量條（如 50% 播放器會低 6 dB）；關閉後將忽略非靜音網頁音量條，讓所有網站統一到相同響度（靜音始終保持靜音）。"
+  },
+  "modeSectionHelp": {
+    "message": "依內容情境選擇聆聽風格，每種模式皆具獨立動態比例、抬升上限與保護速度。"
+  },
+  "modeBalancedDesc": {
+    "message": "日常通用推薦：跨影片穩定對齊，同時保留自然聲音層次。"
+  },
+  "modeSpeechDesc": {
+    "message": "人聲與談話強化：突顯輕聲對話與 Podcast，最高支援 +21 dB 抬升。"
+  },
+  "modeNightDesc": {
+    "message": "深夜觀看防驚嚇：更緊密動態與柔和目標（-18 LUFS），杜絕驟響。"
+  },
+  "modeMusicDesc": {
+    "message": "音樂與現場優先：溫和對齊主響度，完整保留樂曲強弱動態。"
+  },
+  "modeRecommendedTag": {
+    "message": "推薦"
+  },
+  "tuningHeading": {
+    "message": "響度與力度微調"
+  },
+  "tuningHelp": {
+    "message": "自訂目標響度中心，以及壓低驟響與抬升輕聲的強度。"
+  },
+  "advancedTuningHeading": {
+    "message": "進階自訂選項"
+  },
+  "advancedTuningHelp": {
+    "message": "提供給進階使用者：自訂極輕錄音的最大抬升上限與微調配置。"
+  },
+  "maxLiftLabel": {
+    "message": "輕聲最大抬升上限"
+  },
+  "maxLiftHelp": {
+    "message": "限制極輕錄音（低於 -37 dB）的最大抬升幅度。數值越高越能拉起超輕影片，較低則能減少背景雜訊。"
+  },
+  "maxLiftAuto": {
+    "message": "自動（跟隨目前模式）"
+  },
+  "maxLiftGentle": {
+    "message": "溫和（+12 dB · 最低雜訊）"
+  },
+  "maxLiftBalanced": {
+    "message": "標準（+18 dB）"
+  },
+  "maxLiftHigh": {
+    "message": "高增益（+21 dB · 輕聲人聲）"
+  },
+  "maxLiftMax": {
+    "message": "極限（+24 dB · 超輕錄音）"
+  },
+  "siteRespectLabel": {
+    "message": "網頁播放器音量處理"
+  },
+  "siteRespectHelp": {
+    "message": "可單獨設定此網站遵循播放器音量條，或忽略音量條以統一響度。"
+  },
+  "siteRespectInherit": {
+    "message": "跟隨全域設定"
+  },
+  "siteRespectOn": {
+    "message": "尊重播放器音量條"
+  },
+  "siteRespectOff": {
+    "message": "忽略音量條（統一響度）"
+  },
+  "siteEditorHeading": {
+    "message": "新增或編輯網站規則"
+  },
+  "siteSavedHeading": {
+    "message": "已儲存的網站規則"
+  },
+  "sitePausedHeading": {
+    "message": "已暫停自動平衡的網站"
+  },
+  "sitePausedHelp": {
+    "message": "這些網站曾在彈窗中暫停自動平衡，可隨時在此一鍵恢復。"
+  },
+  "siteResumeAction": {
+    "message": "恢復"
+  },
+  "siteUnifyTag": {
+    "message": "統一響度"
+  },
+  "siteRespectTag": {
+    "message": "尊重音量條"
+  },
+  "siteMaxBoostTag": {
+    "message": "上限 +$1 dB"
+  },
+  "siteFormHint": {
+    "message": "輸入網域（如 youtube.com、bilibili.com），或點擊下方規則進行編輯。"
+  }
 }

@@ -3,6 +3,7 @@ const elements = {
   version: document.getElementById('version'),
   enabled: document.getElementById('enabled'),
   statusLabel: document.getElementById('statusLabel'),
+  playerVolumeChip: document.getElementById('playerVolumeChip'),
   stateTitle: document.getElementById('stateTitle'),
   stateSub: document.getElementById('stateSub'),
   effectRing: document.getElementById('app'),
@@ -28,6 +29,8 @@ const elements = {
   liftRange: document.getElementById('liftRange'),
   cutValue: document.getElementById('cutValue'),
   liftValue: document.getElementById('liftValue'),
+  modeBar: document.getElementById('modeBar'),
+  modeButtons: Array.from(document.querySelectorAll('#modeBar [data-mode]')),
   levelVisual: document.getElementById('levelVisual'),
   inputWaveBars: Array.from(document.querySelectorAll('.inputLevel i')),
   outputWaveBars: Array.from(document.querySelectorAll('.outputLevel i'))
@@ -61,6 +64,8 @@ const LEVEL_HISTORY_LENGTH = 7;
 const inputLevelHistory = Array(LEVEL_HISTORY_LENGTH).fill(0);
 const outputLevelHistory = Array(LEVEL_HISTORY_LENGTH).fill(0);
 const {
+  LISTENING_MODES,
+  resolveMode,
   finite: finiteNumber,
   clamp,
   normalizeSettings: normalizeCoreSettings
@@ -72,9 +77,10 @@ const dialConfigs = [
 let mockSettings = {
   enabled: true,
   respectPlayerVolume: true,
-  preset: 'standard',
-  cutStrength: 50,
-  liftStrength: 50,
+  preset: 'balanced',
+  cutStrength: 100,
+  liftStrength: 100,
+  targetLoudnessDb: -19,
   siteKey: '',
   siteScoped: false,
   version: '0.9.5'
@@ -360,7 +366,53 @@ function render() {
   }
   elements.enabled.checked = settings.enabled !== false;
   elements.respectPlayerVolume.checked = settings.respectPlayerVolume !== false;
+  renderModes();
   renderDials();
+}
+
+function renderModes() {
+  if (!settings || !elements.modeButtons.length) {
+    return;
+  }
+  const activeMode = settings.preset === 'custom' ? '' : resolveMode(settings.preset);
+  for (const button of elements.modeButtons) {
+    const selected = button.dataset.mode === activeMode;
+    button.setAttribute('aria-checked', selected ? 'true' : 'false');
+    button.classList.toggle('isSelected', selected);
+  }
+}
+
+function selectMode(modeId) {
+  if (!settings || !LISTENING_MODES?.[modeId]) {
+    return;
+  }
+  const profile = LISTENING_MODES[modeId];
+  save({
+    ...settings,
+    preset: profile.id,
+    cutStrength: profile.cutStrength,
+    liftStrength: profile.liftStrength,
+    targetLoudnessDb: profile.targetLoudnessDb
+  }, strengthSaveOptions());
+}
+
+function renderPlayerVolumeChip(status = {}) {
+  if (!elements.playerVolumeChip) {
+    return;
+  }
+  const respect = settings?.respectPlayerVolume !== false;
+  const muted = Boolean(status.playerMuted);
+  const cap = finiteNumber(status.playerVolumeCap, 1);
+  const known = status.playerVolumeKnown === true || status.autoActive === true;
+  const active = Boolean(status.captureActive || status.autoActive);
+  if (!active || !respect || !known || muted || cap <= 0.001 || cap >= 0.98) {
+    elements.playerVolumeChip.hidden = true;
+    return;
+  }
+  const pct = Math.max(1, Math.min(99, Math.round(cap * 100)));
+  const db = (20 * Math.log10(cap)).toFixed(1);
+  elements.playerVolumeChip.textContent = t('playerVolumeBadge', [String(pct), db], `Player ${pct}% (${db} dB)`);
+  elements.playerVolumeChip.hidden = false;
 }
 
 function renderAutoSite(status = {}) {
@@ -779,6 +831,12 @@ function bind() {
     bindStrengthControl(dial);
   }
 
+  for (const button of elements.modeButtons) {
+    button.addEventListener('click', () => {
+      selectMode(button.dataset.mode);
+    });
+  }
+
   elements.reloadButton.addEventListener('click', reloadCurrentPage);
   elements.captureButton.addEventListener('click', toggleTabCapture);
   elements.themeButton.addEventListener('click', () => toggleTheme().catch(() => {}));
@@ -877,6 +935,7 @@ async function ensureObserverOnce() {
 
 function renderStatus(status) {
   renderAutoSite(status);
+  renderPlayerVolumeChip(status);
   const enabled = settings?.enabled !== false;
   const processed = finiteNumber(status.processedCount);
   const media = finiteNumber(status.mediaCount);

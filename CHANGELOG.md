@@ -2,6 +2,18 @@
 
 All notable public changes to LoudEase are recorded here.
 
+## 0.9.6 - 2026-12-20
+
+- DSP (`fusion-closed-loop-v1`):
+  - Unified ITU-R BS.1770-5 K-weighting across both input and output meters (reducing input/output metering residual from `±3.99 dB` to `0.009 dB`) and added slow anti-windup closed-loop output calibration (`closedLoopTrimDb`, `±2.5 dB`) so programmes across diverse platforms converge tightly to the calibrated stereo target (`-16 LUFS` default).
+  - Replaced infinite histogram accumulation with a constant-memory 45-second leaky BS.1770 histogram plus high-loudness burst isolation so mid-programme loud ads do not poison the established loudness anchor during long playback sessions.
+  - Added a zero-NN foreground activity detector (`135–4200 Hz` band ratio + 1.5 s modulation depth) and deep programme noise-floor gate: broadband white noise (`-60 dBFS`: `0.00 dB`, `-48 dBFS`: `≤ 2.0 dB`) and low-frequency ambient intros stay restrained while quiet dialogue locks cleanly within ~1 second via cold-start tracking.
+  - Replaced the discontinuous fast-protection threshold cliff with continuous C¹ predicted-output fast protection + `20 ms` `emergencyUnwind` and crest-corrected fast sensing, eliminating 40–300 ms rebound spikes with zero hard clipping across 72 onset conditions.
+  - Added four distinct calibrated listening modes (`balanced`, `speech`, `night`, `music`) with dedicated dynamics ratios, boost ceilings, protection margins, and attack/release rates (preserving legacy preset migration).
+- Popup & Settings UI (11 languages):
+  - Added compact 4-mode switching pills (`Balanced / Speech / Night / Music`) and a transparent player-volume attenuation badge (e.g. `Player 50% (-6.0 dB)`) to the popup when `respectPlayerVolume` is active.
+  - Redesigned the Settings page with progressive disclosure, 2×2 visual mode cards, modern switches, auto-balance global toggle, collapsible Advanced customization (`maxLiftDb` ceiling override: `Auto / +12 / +18 / +21 / +24 dB`), enhanced per-site rules (including per-site player-volume handling and max boost override), paused-site resume controls, and live cross-tab settings propagation.
+
 ## 0.9.5 - 2026-12-20
 
 - DSP: added a bounded 24-tap-per-phase 4x Kaiser inter-sample peak detector reusing the existing 5 ms look-ahead delay ring with exact L1 block pruning (24/24 strict inter-sample fixtures, 27/27 three-rate stress cases, and 30/30 active-limiter control checks pass with zero full-scale overshoots and zero added latency).

@@ -35,7 +35,7 @@ assert.equal(ctx.shouldAutoStartCapture({...base,playerMuted:true}),false);
 assert.equal(ctx.shouldAutoStartCapture({...base,captureActive:true}),false);
 console.log('PASS automatic signal freshness and audible-tab capture recovery');
 const render = popup.slice(popup.indexOf('function renderStatus('), popup.indexOf('\nbind();', popup.indexOf('function renderStatus(')));
-Object.assign(ctx, {renderAutoSite:()=>{}, setReadouts:()=>{}, setStrengthControlsEnabled:()=>{},setReloadVisible:()=>{},setNotices:()=>{},setEffect:()=>{},setCaptureVisible:(available,active)=>{ctx.captureVisible=available&&!active;},setHeadline:value=>{ctx.headline=value;},t:key=>key});
+Object.assign(ctx, {renderAutoSite:()=>{}, renderPlayerVolumeChip:()=>{}, setReadouts:()=>{}, setStrengthControlsEnabled:()=>{},setReloadVisible:()=>{},setNotices:()=>{},setEffect:()=>{},setCaptureVisible:(available,active)=>{ctx.captureVisible=available&&!active;},setHeadline:value=>{ctx.headline=value;},t:key=>key});
 vm.runInContext(render,ctx);
 ctx.renderStatus(base);
 assert.equal(ctx.captureVisible,true,'unconfirmed automatic graph must expose recovery');

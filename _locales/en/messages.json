@@ -344,69 +344,340 @@
   "actionTitlePaused": {
     "message": "LoudEase — paused"
   },
-  "generalTab": { "message": "General" },
-  "sitesTab": { "message": "Site rules" },
-  "diagnosticsTab": { "message": "Support & diagnostics" },
-  "captureGestureTitle": { "message": "Automatic on most sites" },
-  "captureGestureHelp": { "message": "LoudEase balances audible video and audio on its own, with no clicks. Where Chrome protects the audio (cross-origin, DRM or page-owned Web Audio), open LoudEase once on that tab to use full-tab capture. A lightweight local observer uses only page media state; browsing and audio data are not sent to the developer." },
-  "generalHelp": { "message": "Choose how the extension looks and behaves by default." },
-  "appearanceHeading": { "message": "Appearance" },
-  "languageLabel": { "message": "Language" },
-  "languageHelp": { "message": "Used in the popup and settings page." },
-  "appearanceLabel": { "message": "Theme" },
-  "appearanceHelp": { "message": "Follow the system or choose light or dark." },
-  "themeSystem": { "message": "System" },
-  "themeLight": { "message": "Light" },
-  "themeDark": { "message": "Dark" },
-  "switchToDarkTheme": { "message": "Switch to dark theme" },
-  "switchToLightTheme": { "message": "Switch to light theme" },
-  "defaultBalanceHeading": { "message": "Default balance for all sites" },
-  "enabledHelp": { "message": "Keep balancing enabled when a tab is connected." },
-  "playerLimitShort": { "message": "Respect player volume" },
-  "resetHelp": { "message": "Remove global changes and every site rule." },
-  "resetAction": { "message": "Reset" },
-  "siteRulesHelp": { "message": "Override the global defaults for a hostname." },
-  "globalDefaultsHelp": { "message": "Applies to every connected site unless a site rule overrides it." },
-  "supportReportHelp": { "message": "Create a privacy-safe report for bug reports and support." },
-  "openIssue": { "message": "Report an issue" },
-  "tabLabel": { "message": "Tab" },
-  "reportPrivacyLabel": { "message": "Report privacy boundaries" },
-  "voluntaryReportLabel": { "message": "Voluntary report" },
-  "helpImproveHeading": { "message": "Help improve LoudEase" },
-  "voluntaryReportHelp": { "message": "Nothing is sent automatically. Review the local report, then choose whether to submit it on GitHub." },
-  "noAudioShared": { "message": "No audio" },
-  "noUrlsShared": { "message": "No URLs or site names" },
-  "noAccountDataShared": { "message": "No account identifiers" },
-  "shareListeningFeedback": { "message": "Share listening feedback" },
-  "shareReport": { "message": "Copy report & open GitHub" },
-  "previewReport": { "message": "Preview included data" },
-  "technicalDiagnostics": { "message": "Technical diagnostics" },
-  "technicalDiagnosticsHelp": { "message": "Live connection details for troubleshooting." },
-  "reportCopiedOpenIssue": { "message": "Report copied. Paste it into the GitHub form." },
-  "feedbackOpened": { "message": "Listening feedback form opened." },
-  "targetLoudnessLabel": { "message": "Target loudness" },
-  "targetLoudnessHelp": { "message": "Sets the calibrated centre after balancing. Higher is stronger." },
-  "siteTargetLoudnessHelp": { "message": "Overrides the calibrated centre for this site." },
-  "targetModeGentle": { "message": "Gentle" },
-  "targetModeBalanced": { "message": "Balanced" },
-  "targetModeStrong": { "message": "Strong" },
-  "liftBlockedVolumeConflict": { "message": "Quiet lift is paused because multiple players use different volume levels." },
-  "liftBlockedVolumeUnknown": { "message": "Quiet lift is waiting for a reliable player-volume reading." },
-  "supportLoudEase": { "message": "Support LoudEase" },
-  "supportLoudEaseHeading": { "message": "Is LoudEase helping?" },
-  "supportLoudEaseHelp": { "message": "An honest store review or GitHub star helps other listeners find the project. No reward or positive rating is expected." },
-  "rateStore": { "message": "Review on Chrome Web Store" },
-  "starGitHub": { "message": "Star on GitHub" },
-  "storeReviewOpened": { "message": "Chrome Web Store reviews opened." },
-  "githubOpened": { "message": "GitHub project opened." },
-  "appStoreName": { "message": "LoudEase: Auto Volume Normalizer" },
-  "autoSiteLabel": { "message": "Balance this site automatically, no click needed." },
-  "statusAutoReady": { "message": "Automatic mode is on" },
-  "welcomeTitle": { "message": "LoudEase is ready" },
-  "welcomeLead": { "message": "Nothing to set up. Play a video or music and LoudEase evens out loud ads and quiet dialogue on its own." },
-  "welcomeStep1": { "message": "Open any video or music page and press play." },
-  "welcomeStep2": { "message": "Look for ON on the toolbar icon. That means LoudEase is balancing this tab." },
-  "welcomeStep3": { "message": "Pin LoudEase from the puzzle-piece menu to keep the icon in view." },
-  "welcomeNote": { "message": "Audio is processed on your device only. If a site's audio cannot be attached automatically, open LoudEase once on that tab to use full-tab capture." },
-  "noticeFullTabCapture": { "message": "This site's audio cannot be attached automatically, so full-tab capture is in use." }
+  "generalTab": {
+    "message": "General"
+  },
+  "sitesTab": {
+    "message": "Site rules"
+  },
+  "diagnosticsTab": {
+    "message": "Support & diagnostics"
+  },
+  "captureGestureTitle": {
+    "message": "Automatic on most sites"
+  },
+  "captureGestureHelp": {
+    "message": "LoudEase balances audible video and audio on its own, with no clicks. Where Chrome protects the audio (cross-origin, DRM or page-owned Web Audio), open LoudEase once on that tab to use full-tab capture. A lightweight local observer uses only page media state; browsing and audio data are not sent to the developer."
+  },
+  "generalHelp": {
+    "message": "Choose how the extension looks and behaves by default."
+  },
+  "appearanceHeading": {
+    "message": "Appearance"
+  },
+  "languageLabel": {
+    "message": "Language"
+  },
+  "languageHelp": {
+    "message": "Used in the popup and settings page."
+  },
+  "appearanceLabel": {
+    "message": "Theme"
+  },
+  "appearanceHelp": {
+    "message": "Follow the system or choose light or dark."
+  },
+  "themeSystem": {
+    "message": "System"
+  },
+  "themeLight": {
+    "message": "Light"
+  },
+  "themeDark": {
+    "message": "Dark"
+  },
+  "switchToDarkTheme": {
+    "message": "Switch to dark theme"
+  },
+  "switchToLightTheme": {
+    "message": "Switch to light theme"
+  },
+  "defaultBalanceHeading": {
+    "message": "Default balance for all sites"
+  },
+  "enabledHelp": {
+    "message": "Keep balancing enabled when a tab is connected."
+  },
+  "playerLimitShort": {
+    "message": "Respect player volume"
+  },
+  "resetHelp": {
+    "message": "Remove global changes and every site rule."
+  },
+  "resetAction": {
+    "message": "Reset"
+  },
+  "siteRulesHelp": {
+    "message": "Override the global defaults for a hostname."
+  },
+  "globalDefaultsHelp": {
+    "message": "Applies to every connected site unless a site rule overrides it."
+  },
+  "supportReportHelp": {
+    "message": "Create a privacy-safe report for bug reports and support."
+  },
+  "openIssue": {
+    "message": "Report an issue"
+  },
+  "tabLabel": {
+    "message": "Tab"
+  },
+  "reportPrivacyLabel": {
+    "message": "Report privacy boundaries"
+  },
+  "voluntaryReportLabel": {
+    "message": "Voluntary report"
+  },
+  "helpImproveHeading": {
+    "message": "Help improve LoudEase"
+  },
+  "voluntaryReportHelp": {
+    "message": "Nothing is sent automatically. Review the local report, then choose whether to submit it on GitHub."
+  },
+  "noAudioShared": {
+    "message": "No audio"
+  },
+  "noUrlsShared": {
+    "message": "No URLs or site names"
+  },
+  "noAccountDataShared": {
+    "message": "No account identifiers"
+  },
+  "shareListeningFeedback": {
+    "message": "Share listening feedback"
+  },
+  "shareReport": {
+    "message": "Copy report & open GitHub"
+  },
+  "previewReport": {
+    "message": "Preview included data"
+  },
+  "technicalDiagnostics": {
+    "message": "Technical diagnostics"
+  },
+  "technicalDiagnosticsHelp": {
+    "message": "Live connection details for troubleshooting."
+  },
+  "reportCopiedOpenIssue": {
+    "message": "Report copied. Paste it into the GitHub form."
+  },
+  "feedbackOpened": {
+    "message": "Listening feedback form opened."
+  },
+  "targetLoudnessLabel": {
+    "message": "Target loudness"
+  },
+  "targetLoudnessHelp": {
+    "message": "Sets the calibrated centre after balancing. Higher is stronger."
+  },
+  "siteTargetLoudnessHelp": {
+    "message": "Overrides the calibrated centre for this site."
+  },
+  "targetModeGentle": {
+    "message": "Gentle"
+  },
+  "targetModeBalanced": {
+    "message": "Balanced"
+  },
+  "targetModeStrong": {
+    "message": "Strong"
+  },
+  "liftBlockedVolumeConflict": {
+    "message": "Quiet lift is paused because multiple players use different volume levels."
+  },
+  "liftBlockedVolumeUnknown": {
+    "message": "Quiet lift is waiting for a reliable player-volume reading."
+  },
+  "supportLoudEase": {
+    "message": "Support LoudEase"
+  },
+  "supportLoudEaseHeading": {
+    "message": "Is LoudEase helping?"
+  },
+  "supportLoudEaseHelp": {
+    "message": "An honest store review or GitHub star helps other listeners find the project. No reward or positive rating is expected."
+  },
+  "rateStore": {
+    "message": "Review on Chrome Web Store"
+  },
+  "starGitHub": {
+    "message": "Star on GitHub"
+  },
+  "storeReviewOpened": {
+    "message": "Chrome Web Store reviews opened."
+  },
+  "githubOpened": {
+    "message": "GitHub project opened."
+  },
+  "appStoreName": {
+    "message": "LoudEase: Auto Volume Normalizer"
+  },
+  "autoSiteLabel": {
+    "message": "Balance this site automatically, no click needed."
+  },
+  "statusAutoReady": {
+    "message": "Automatic mode is on"
+  },
+  "welcomeTitle": {
+    "message": "LoudEase is ready"
+  },
+  "welcomeLead": {
+    "message": "Nothing to set up. Play a video or music and LoudEase evens out loud ads and quiet dialogue on its own."
+  },
+  "welcomeStep1": {
+    "message": "Open any video or music page and press play."
+  },
+  "welcomeStep2": {
+    "message": "Look for ON on the toolbar icon. That means LoudEase is balancing this tab."
+  },
+  "welcomeStep3": {
+    "message": "Pin LoudEase from the puzzle-piece menu to keep the icon in view."
+  },
+  "welcomeNote": {
+    "message": "Audio is processed on your device only. If a site's audio cannot be attached automatically, open LoudEase once on that tab to use full-tab capture."
+  },
+  "noticeFullTabCapture": {
+    "message": "This site's audio cannot be attached automatically, so full-tab capture is in use."
+  },
+  "modeHeading": {
+    "message": "Listening mode"
+  },
+  "modeBalanced": {
+    "message": "Balanced"
+  },
+  "modeSpeech": {
+    "message": "Speech"
+  },
+  "modeNight": {
+    "message": "Night"
+  },
+  "modeMusic": {
+    "message": "Music"
+  },
+  "modeCustom": {
+    "message": "Custom"
+  },
+  "modeGlobalHelp": {
+    "message": "Choose the default DSP profile for all sites."
+  },
+  "modeSiteHelp": {
+    "message": "Choose a DSP profile for this site."
+  },
+  "playerVolumeBadge": {
+    "message": "Player % ( dB)"
+  },
+  "autoActiveNoteTitle": {
+    "message": "Automatic on ordinary sites"
+  },
+  "autoActiveNoteHelp": {
+    "message": "LoudEase balances ordinary web audio automatically. Open the popup on protected or WebAudio-only tabs to use full-tab capture."
+  },
+  "playbackHeading": {
+    "message": "Playback & protection"
+  },
+  "playbackHelp": {
+    "message": "Core switches for how LoudEase runs across your browser."
+  },
+  "autoModeGlobalLabel": {
+    "message": "Auto-balance ordinary sites"
+  },
+  "autoModeGlobalHelp": {
+    "message": "Automatically normalize YouTube, Bilibili, Douyin, podcasts, and other HTML5 media without clicking the icon."
+  },
+  "playerLimitDetailedHelp": {
+    "message": "Follows each site's volume slider (e.g. a 50% player stays 6 dB softer). Turn off to ignore non-zero player sliders and unify every site to one loudness; mute always stays silent."
+  },
+  "modeSectionHelp": {
+    "message": "Pick the listening style that fits your content. Each mode tunes dynamics, boost ceiling, and protection speed."
+  },
+  "modeBalancedDesc": {
+    "message": "Smooth cross-video alignment with natural dynamics for everyday viewing."
+  },
+  "modeSpeechDesc": {
+    "message": "Brings quiet voices and podcasts forward with up to +21 dB boost."
+  },
+  "modeNightDesc": {
+    "message": "Tighter loudness control and softer target (-18 LUFS) for late-night viewing."
+  },
+  "modeMusicDesc": {
+    "message": "Gentle leveling that preserves musical and orchestral dynamic range."
+  },
+  "modeRecommendedTag": {
+    "message": "Recommended"
+  },
+  "tuningHeading": {
+    "message": "Loudness & fine tuning"
+  },
+  "tuningHelp": {
+    "message": "Adjust the calibrated target loudness and how strongly loud peaks or quiet passages are shaped."
+  },
+  "advancedTuningHeading": {
+    "message": "Advanced customization"
+  },
+  "advancedTuningHelp": {
+    "message": "Fine-grained controls for quiet-recording boost ceiling and custom profiles."
+  },
+  "maxLiftLabel": {
+    "message": "Maximum quiet boost"
+  },
+  "maxLiftHelp": {
+    "message": "Limits how much very quiet recordings (below -37 dB) can be boosted. Higher values lift whisper-quiet videos further; lower values keep background noise quieter."
+  },
+  "maxLiftAuto": {
+    "message": "Auto (follow mode)"
+  },
+  "maxLiftGentle": {
+    "message": "Gentle (+12 dB · lowest noise)"
+  },
+  "maxLiftBalanced": {
+    "message": "Standard (+18 dB)"
+  },
+  "maxLiftHigh": {
+    "message": "High (+21 dB · quiet voices)"
+  },
+  "maxLiftMax": {
+    "message": "Maximum (+24 dB · extreme quiet)"
+  },
+  "siteRespectLabel": {
+    "message": "Player volume handling"
+  },
+  "siteRespectHelp": {
+    "message": "Choose whether this site follows its own volume slider or ignores it for uniform loudness."
+  },
+  "siteRespectInherit": {
+    "message": "Follow global setting"
+  },
+  "siteRespectOn": {
+    "message": "Respect player volume"
+  },
+  "siteRespectOff": {
+    "message": "Ignore player slider (unify loudness)"
+  },
+  "siteEditorHeading": {
+    "message": "Add or edit a site rule"
+  },
+  "siteSavedHeading": {
+    "message": "Saved site rules"
+  },
+  "sitePausedHeading": {
+    "message": "Paused sites (auto-balance off)"
+  },
+  "sitePausedHelp": {
+    "message": "These sites were paused from the popup. Re-enable them here anytime."
+  },
+  "siteResumeAction": {
+    "message": "Resume"
+  },
+  "siteUnifyTag": {
+    "message": "Unify volume"
+  },
+  "siteRespectTag": {
+    "message": "Respect volume"
+  },
+  "siteMaxBoostTag": {
+    "message": "Max +$1 dB"
+  },
+  "siteFormHint": {
+    "message": "Enter a domain like youtube.com or douyin.com, or click a saved rule below to edit."
+  }
 }

@@ -3,15 +3,62 @@
     return;
   }
 
+  const LISTENING_MODES = Object.freeze({
+    balanced: Object.freeze({
+      id: 'balanced',
+      targetLoudnessDb: -19,
+      cutStrength: 100,
+      liftStrength: 100
+    }),
+    speech: Object.freeze({
+      id: 'speech',
+      targetLoudnessDb: -18,
+      cutStrength: 100,
+      liftStrength: 100
+    }),
+    night: Object.freeze({
+      id: 'night',
+      targetLoudnessDb: -21,
+      cutStrength: 100,
+      liftStrength: 100
+    }),
+    music: Object.freeze({
+      id: 'music',
+      targetLoudnessDb: -19,
+      cutStrength: 100,
+      liftStrength: 100
+    })
+  });
   const DEFAULT_SETTINGS = Object.freeze({
     enabled: true,
     respectPlayerVolume: true,
-    preset: 'standard',
+    preset: 'balanced',
     cutStrength: 100,
     liftStrength: 100,
-    targetLoudnessDb: -19
+    targetLoudnessDb: -19,
+    maxLiftDb: null
   });
-  const VALID_PRESETS = new Set(['standard', 'voice', 'night', 'live', 'strong', 'custom']);
+  const VALID_PRESETS = new Set([
+    'balanced', 'speech', 'night', 'music', 'custom',
+    'standard', 'voice', 'live', 'strong'
+  ]);
+  const LEGACY_PRESET_MAP = Object.freeze({
+    standard: 'balanced',
+    live: 'balanced',
+    voice: 'speech',
+    strong: 'speech'
+  });
+
+  function resolveMode(preset) {
+    const key = String(preset || '').trim().toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(LISTENING_MODES, key)) {
+      return key;
+    }
+    if (Object.prototype.hasOwnProperty.call(LEGACY_PRESET_MAP, key)) {
+      return LEGACY_PRESET_MAP[key];
+    }
+    return 'balanced';
+  }
   const NOISE_FLOOR_ENERGY = 1e-9;
   const K_WEIGHTING_PARAMS = Object.freeze({
     shelfFrequencyHz: 1681.974450955533,
@@ -39,15 +86,28 @@
     return clamp(finite(value, fallback), 0, 100);
   }
 
+  function normalizeMaxLiftDb(value) {
+    if (value == null || value === '' || value === 'auto') {
+      return null;
+    }
+    const numeric = Number(value);
+    return Number.isFinite(numeric) ? Math.round(clamp(numeric, 10, 24)) : null;
+  }
+
   function normalizeSettings(input = {}) {
-    const preset = String(input.preset || DEFAULT_SETTINGS.preset);
+    const rawPreset = String(input.preset || DEFAULT_SETTINGS.preset);
+    const preset = VALID_PRESETS.has(rawPreset)
+      ? (LEGACY_PRESET_MAP[rawPreset] || rawPreset)
+      : 'custom';
+    const modeDefaults = LISTENING_MODES[preset] || DEFAULT_SETTINGS;
     return {
       enabled: input.enabled !== false,
       respectPlayerVolume: input.respectPlayerVolume !== false,
-      preset: VALID_PRESETS.has(preset) ? preset : 'custom',
-      cutStrength: percent(input.cutStrength, DEFAULT_SETTINGS.cutStrength),
-      liftStrength: percent(input.liftStrength, DEFAULT_SETTINGS.liftStrength),
-      targetLoudnessDb: clamp(finite(input.targetLoudnessDb, DEFAULT_SETTINGS.targetLoudnessDb), -22, -16)
+      preset,
+      cutStrength: percent(input.cutStrength, modeDefaults.cutStrength),
+      liftStrength: percent(input.liftStrength, modeDefaults.liftStrength),
+      targetLoudnessDb: clamp(finite(input.targetLoudnessDb, modeDefaults.targetLoudnessDb), -22, -16),
+      maxLiftDb: normalizeMaxLiftDb(input.maxLiftDb)
     };
   }
 
@@ -131,10 +191,12 @@
   }
 
   global.WebVolumeBalancerCore = Object.freeze({
+    LISTENING_MODES,
     DEFAULT_SETTINGS,
     DEFAULT_SIGNAL_GATE_PARAMS,
     K_WEIGHTING_PARAMS,
     NOISE_FLOOR_ENERGY,
+    resolveMode,
     finite,
     clamp,
     percent,

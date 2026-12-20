@@ -9,7 +9,7 @@ const policy = fs.readFileSync(path.join(root, 'shared', 'programme-leveler-poli
 const checks = [
   ['legacy page engine is absent', !fs.existsSync(path.join(root, 'content', 'engine.js'))],
   ['shared DSP zero strength returns unity gain', /Math\.max\(cutScale, liftScale\) <= 0/.test(policy) && /output\.targetGainDb = 0/.test(policy)],
-  ['shared DSP scales cut and lift independently', /const cutScale = percent\(input\.cutStrength, 100\) \/ 100/.test(policy) && /const liftScale = percent\(input\.liftStrength, 100\) \/ 100/.test(policy) && /maximumCutDb = options\.maxCutDb \* cutScale/.test(policy) && /maximumLiftDb = input\.canLift === false \? 0 : options\.maxLiftDb \* liftScale/.test(policy)],
+  ['shared DSP scales cut and lift independently', /const cutScale = percent\(input\.cutStrength, 100\) \/ 100/.test(policy) && /const liftScale = percent\(input\.liftStrength, 100\) \/ 100/.test(policy) && /maximumCutDb = options\.maxCutDb \* cutScale/.test(policy) && /input\.canLift !== false && liftScale > 0/.test(policy)],
   ['offscreen leveler uses explicit per-session processing strength', /processingStrength\(\) \{[\s\S]*?Math\.max\(strengthScale\(this\.settings\.cutStrength\), strengthScale\(this\.settings\.liftStrength\)\)/.test(offscreen)],
   ['offscreen zero strength resets gain to unity', /processingStrength\(\) <= 0/.test(offscreen) && /resetGain\(\)/.test(offscreen) && /this\.outputGain\.gain\.value = 1;/.test(offscreen)],
   ['offscreen limiter disables at zero strength', /const scale = this\.settings\.enabled === false \? 0 : this\.processingStrength\(\);/.test(offscreen) && /enabled: scale > 0/.test(offscreen) && /this\.limiter\.ratio\.value = scale <= 0 \? 1 : 1 \+ \(19 \* scale\);/.test(offscreen)],

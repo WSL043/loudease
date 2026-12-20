@@ -17,7 +17,7 @@ const placeholders = (message = '') => (message.match(/\$\d+/g) || []).sort();
 const checks = [
   ['English is the static popup and monitor default', /<html lang="en" dir="ltr">/.test(popupHtml) && /<html lang="en" dir="ltr">/.test(monitorHtml) && !/[\u3400-\u9fff]/u.test(popupHtml)],
   ['popup runtime copy has no hard-coded Han text outside locale catalogs', !/[\u3400-\u9fff]/u.test(popupJs)],
-  ['popup has no visible preset or mode bar', !/presetBar|presetButton|data-preset/i.test(popupHtml)],
+  ['popup exposes four calibrated listening modes and transparent player-volume chip', /id="modeBar"/.test(popupHtml) && ['balanced', 'speech', 'night', 'music'].every((m) => popupHtml.includes(`data-mode="${m}"`)) && /id="playerVolumeChip"/.test(popupHtml)],
   ['popup has exactly two visible strength ranges', (popupHtml.match(/type="range"/g) || []).length === 2],
   ['popup omits URL shortcuts diagnostics and technical counters', !/current-page|shortcut|diagnostic|compactStats|sourceCount|audibleCount/i.test(popupHtml)],
   ['all locale catalogs contain the complete English key set', locales.every((locale) => JSON.stringify(Object.keys(catalogs[locale]).sort()) === JSON.stringify(englishKeys))],

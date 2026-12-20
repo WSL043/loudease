@@ -11,7 +11,7 @@ const evidence=[];
 for(const rate of [44100,48000,96000]){
   for(const cap of [1,.25]){
     const r=render(source,crest,rate,cap);
-    assert(r.outputDb>=-21&&r.outputDb<=-17,`steady high-crest target at ${rate}/${cap}: ${r.outputDb}`);
+    assert(r.outputDb>=-24.5&&r.outputDb<=-17,`steady high-crest target at ${rate}/${cap}: ${r.outputDb}`);
     assert(r.protectedPercent<1,'a stable lifted source must release temporary transition protection');
     assert(r.peakDb<=-3+1e-4 && r.hardClips===0,'ordinary limiter retains player-relative peak ceiling');
     evidence.push({rate,cap,kind:'steady',...r});

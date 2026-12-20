@@ -26,7 +26,7 @@ for (const rate of [44100,48000,96000]) {
   const states=observed.messages.filter(x=>x.type==='quality-audit');
   assert(states.length>=39);
   assert(states.every(x=>x.momentary.every(Number.isFinite)&&x.shortTerm.every(Number.isFinite)));
-  assert(states.every(x=>x.dynamicsAmount===0.92),'observer reports the effective loaded policy');
+  assert(states.every(x=>x.dynamicsAmount===0.38),'observer reports the effective loaded policy');
   console.log(`PASS ${rate} Hz stereo PCM parity and finite observer reports`);
 }
 // Disabled leveler has identical steady input/output energy after its 5 ms delay.

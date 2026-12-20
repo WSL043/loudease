@@ -167,28 +167,29 @@ const quiet = renderSteady(0.02);
 const veryQuiet = renderSteady(0.008);
 const outputs = [loud, typical, quiet, veryQuiet].map((item) => item.summary.outputDb);
 assert(
-  'typical programme keeps nearly the same enabled and bypass average',
-  Math.abs(typical.summary.outputDb - typical.summary.inputDb) < 2,
+  'typical programme converges tightly onto the calibrated target',
+  Math.abs(typical.summary.outputDb - (-19)) < 1.0,
   JSON.stringify(typical.summary)
 );
 assert(
   'loud programme receives bounded downward normalization around the new centre',
-  loud.summary.gainDb < -4.5 && loud.summary.outputDb > -19.5 && loud.summary.outputDb < -17.5,
+  loud.summary.gainDb < -4.5 && loud.summary.outputDb > -19.8 && loud.summary.outputDb < -18.2,
   JSON.stringify(loud.summary)
 );
 assert(
   'quiet programme receives strong upward normalization around the new centre',
-  quiet.summary.gainDb > 16 && quiet.summary.outputDb > -21.5 && quiet.summary.outputDb < -19,
+  quiet.summary.gainDb > 15 && quiet.summary.outputDb > -21.5 && quiet.summary.outputDb < -18.5,
   JSON.stringify(quiet.summary)
 );
 assert(
-  'very quiet programme stays inside the explicit 25 dB lift bound',
-  veryQuiet.summary.gainDb <= 25.01 && veryQuiet.summary.gainDb > 24,
+  'very quiet programme stays inside the balanced 18 dB lift bound',
+  veryQuiet.summary.gainDb <= 18.01 && veryQuiet.summary.gainDb > 15,
   JSON.stringify(veryQuiet.summary)
 );
 assert(
-  'loud and quiet programme centres converge without forcing exact identity',
-  Math.max(...outputs) - Math.min(...outputs) < 4,
+  'loud, typical, and quiet programme centres converge tightly within 1.5 dB',
+  Math.max(loud.summary.outputDb, typical.summary.outputDb, quiet.summary.outputDb)
+    - Math.min(loud.summary.outputDb, typical.summary.outputDb, quiet.summary.outputDb) <= 1.5,
   JSON.stringify(outputs)
 );
 
@@ -202,16 +203,16 @@ assert(
 );
 render(coldQuiet, 1.7, 0.02, Math.round(0.3 * SAMPLE_RATE));
 assert(
-  'a short quiet video reaches a comfortable level within two seconds',
+  'a short quiet video ramps smoothly into a comfortable lift within two seconds',
   latest(coldQuiet).programmeConfidence >= 0.99
-    && latest(coldQuiet).currentGainDb > 14
-    && latest(coldQuiet).outputMomentaryDb > -25,
+    && latest(coldQuiet).currentGainDb > 11
+    && latest(coldQuiet).outputMomentaryDb > -27.5,
   JSON.stringify(latest(coldQuiet))
 );
 render(coldQuiet, 3.5, 0.02, Math.round(2 * SAMPLE_RATE));
 assert(
-  'a sustained quiet programme still reaches useful lift after representative evidence',
-  latest(coldQuiet).programmeConfidence >= 0.99 && latest(coldQuiet).currentGainDb > 16,
+  'a sustained quiet programme still reaches full calibrated lift after representative evidence',
+  latest(coldQuiet).programmeConfidence >= 0.99 && latest(coldQuiet).currentGainDb > 15.5,
   JSON.stringify(latest(coldQuiet))
 );
 
@@ -255,7 +256,7 @@ const highCrestOut = renderGenerated(highCrest, 6, (sampleIndex) => {
 });
 const highCrestStates = states(highCrest);
 const highCrestHardClips = highCrestStates.reduce((sum, state) => sum + Number(state.hardClippedSamples || 0), 0);
-assert('high-crest material receives useful but bounded lift', steady(highCrest).gainDb > 15, JSON.stringify(steady(highCrest)));
+assert('high-crest material receives clean uncrushed lift within peak budget', steady(highCrest).gainDb > 4 && steady(highCrest).gainDb < 14, JSON.stringify(steady(highCrest)));
 assert('lookahead limiter keeps high-crest output sample-safe', highCrestOut.peak <= 10 ** (-3 / 20) + 1e-6 && highCrestHardClips === 0, JSON.stringify({ highCrestOut, highCrestHardClips }));
 
 const liveProgramme = new ProcessorClass();
@@ -291,8 +292,8 @@ const liveDetailOutputDb = liveDetailTail.reduce(
   0
 ) / Math.max(1, liveDetailTail.length);
 assert(
-  'audible quiet detail inside a loud programme is brought into a comfortable range',
-  liveDetailOutputDb > -25 && Number(liveDetailTail.at(-1)?.currentGainDb || 0) > 12,
+  'audible quiet detail inside a loud programme receives bounded monotonic lift without flattening contrast',
+  liveDetailOutputDb > -36 && liveDetailOutputDb < -28 && Number(liveDetailTail.at(-1)?.currentGainDb || 0) > 2.5 && Number(liveDetailTail.at(-1)?.currentGainDb || 0) < 8,
   JSON.stringify({ liveDetailOutputDb, liveDetailTail })
 );
 
@@ -335,11 +336,11 @@ render(runtime, 2, 0.35, Math.round(0.5 * SAMPLE_RATE));
 assert('runtime setting updates change processing', latest(runtime).currentGainDb < -3, JSON.stringify(latest(runtime)));
 
 const strongTarget = new ProcessorClass();
-configure(strongTarget, { targetLoudnessDb: -16 });
+configure(strongTarget, { preset: 'speech', targetLoudnessDb: -16 });
 render(strongTarget, 7, 0.02);
 assert(
   'runtime target loudness setting reaches the AudioWorklet controller',
-  latest(strongTarget).targetLoudnessDb === -16 && latest(strongTarget).targetGainDb > 19,
+  latest(strongTarget).targetLoudnessDb === -16 && latest(strongTarget).targetGainDb > 18,
   JSON.stringify(latest(strongTarget))
 );
 
@@ -364,9 +365,9 @@ assert(
 );
 render(pauseHold, 3, 0.01, pauseHoldLead.sampleCount);
 assert(
-  'a sustained passage at the learned pause level is still lifted',
-  Number(latest(pauseHold).currentGainDb) > 12,
-  JSON.stringify({ gainDb: latest(pauseHold).currentGainDb })
+  'a sustained passage at the learned pause level is lifted smoothly after hold expires',
+  Number(latest(pauseHold).currentGainDb) > 6 && Number(latest(pauseHold).currentGainDb) > pauseEndGainDb + 3,
+  JSON.stringify({ pauseEndGainDb, gainDb: latest(pauseHold).currentGainDb })
 );
 configure(pauseHold, {}, { configSequence: 2, programmeKey: 'programme-b' });
 render(pauseHold, 0.5, 0.1);
@@ -400,5 +401,35 @@ const zeroStrengthBypass = new ProcessorClass();
 configure(zeroStrengthBypass, { enabled: true, cutStrength: 0, liftStrength: 0 });
 const zeroStrengthOut = render(zeroStrengthBypass, 0.5, 0.99);
 assert('zero cut and lift strength passes high peaks through unattenuated', zeroStrengthOut.peak > 0.985 && latest(zeroStrengthBypass).hardClippedSamples === 0, JSON.stringify({ peak: zeroStrengthOut.peak, clipped: latest(zeroStrengthBypass).hardClippedSamples }));
+
+// Regression: -60 dBFS broadband white noise must not be boosted on cold start.
+{
+  let seed = 987654321;
+  const rand = () => { seed = (1664525 * seed + 1013904223) >>> 0; return (seed / 0x80000000) - 1; };
+  const noiseProc = new ProcessorClass();
+  configure(noiseProc, { preset: 'balanced' });
+  const amp = Math.sqrt(3) * Math.pow(10, -60 / 20);
+  renderGenerated(noiseProc, 3, () => amp * rand());
+  const maxNoiseGain = Math.max(...states(noiseProc).map((s) => Number(s.currentGainDb || 0)));
+  assert('deep white noise cold start is never lifted', maxNoiseGain <= 0.5, String(maxNoiseGain));
+}
+
+// Regression: post-transition 40-300 ms window must not rebound after high quiet lift.
+{
+  const reboundProc = new ProcessorClass();
+  configure(reboundProc, { preset: 'balanced' });
+  const lead = render(reboundProc, 3, Math.SQRT2 * Math.pow(10, -37 / 20));
+  const jump = render(reboundProc, 0.32, Math.SQRT2 * Math.pow(10, -16 / 20), lead.sampleCount, true);
+  let worstRmsDb = -120;
+  const start40 = Math.round(0.045 * SAMPLE_RATE);
+  const end300 = Math.min(jump.outputSamples.length, Math.round(0.30 * SAMPLE_RATE));
+  const win = Math.round(0.02 * SAMPLE_RATE);
+  for (let i = start40; i + win <= end300; i += Math.round(0.01 * SAMPLE_RATE)) {
+    let e = 0;
+    for (let k = i; k < i + win; k += 1) e += jump.outputSamples[k] * jump.outputSamples[k];
+    worstRmsDb = Math.max(worstRmsDb, 10 * Math.log10(Math.max(1e-12, e / win)));
+  }
+  assert('predicted-output fast protection prevents 40-300 ms rebound', worstRmsDb <= -14.5, String(worstRmsDb));
+}
 
 if (process.exitCode) process.exit(process.exitCode);

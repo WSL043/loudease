@@ -344,69 +344,340 @@
   "actionTitlePaused": {
     "message": "LoudEase — приостановлен"
   },
-  "generalTab": { "message": "Общие" },
-  "sitesTab": { "message": "Правила сайтов" },
-  "diagnosticsTab": { "message": "Поддержка и диагностика" },
-  "captureGestureTitle": { "message": "Автоматически на большинстве сайтов" },
-  "captureGestureHelp": { "message": "LoudEase сам выравнивает громкость воспроизводимого видео и аудио, без кликов. Если Chrome защищает звук (кросс-доменный, DRM или собственный Web Audio страницы), откройте LoudEase один раз на этой вкладке для захвата всей вкладки. Лёгкий локальный наблюдатель использует только состояние медиа страницы; данные просмотра и аудио разработчику не передаются." },
-  "generalHelp": { "message": "Настройте внешний вид и поведение расширения по умолчанию." },
-  "appearanceHeading": { "message": "Оформление" },
-  "languageLabel": { "message": "Язык" },
-  "languageHelp": { "message": "Используется во всплывающем окне и на странице настроек." },
-  "appearanceLabel": { "message": "Тема" },
-  "appearanceHelp": { "message": "Используйте системную, светлую или тёмную тему." },
-  "themeSystem": { "message": "Системная" },
-  "themeLight": { "message": "Светлая" },
-  "themeDark": { "message": "Тёмная" },
-  "switchToDarkTheme": { "message": "Переключиться на тёмную тему" },
-  "switchToLightTheme": { "message": "Переключиться на светлую тему" },
-  "defaultBalanceHeading": { "message": "Баланс по умолчанию для всех сайтов" },
-  "enabledHelp": { "message": "Сохранять выравнивание включённым после подключения вкладки." },
-  "playerLimitShort": { "message": "Учитывать громкость проигрывателя" },
-  "resetHelp": { "message": "Удалить глобальные изменения и все правила сайтов." },
-  "resetAction": { "message": "Сбросить" },
-  "siteRulesHelp": { "message": "Переопределите глобальные значения для имени хоста." },
-  "globalDefaultsHelp": { "message": "Применяется ко всем подключённым сайтам, если правило сайта не переопределяет его." },
-  "supportReportHelp": { "message": "Создаёт безопасный отчёт для поддержки и сообщений об ошибках." },
-  "openIssue": { "message": "Сообщить о проблеме" },
-  "tabLabel": { "message": "Вкладка" },
-  "reportPrivacyLabel": { "message": "Границы конфиденциальности отчёта" },
-  "voluntaryReportLabel": { "message": "Добровольный отчёт" },
-  "helpImproveHeading": { "message": "Помогите улучшить LoudEase" },
-  "voluntaryReportHelp": { "message": "Ничего не отправляется автоматически. Просмотрите локальный отчёт и решите, отправлять ли его на GitHub." },
-  "noAudioShared": { "message": "Без аудио" },
-  "noUrlsShared": { "message": "Без URL и названий сайтов" },
-  "noAccountDataShared": { "message": "Без идентификаторов аккаунта" },
-  "shareListeningFeedback": { "message": "Поделиться впечатлением от звука" },
-  "shareReport": { "message": "Копировать отчёт и открыть GitHub" },
-  "previewReport": { "message": "Просмотреть включённые данные" },
-  "technicalDiagnostics": { "message": "Техническая диагностика" },
-  "technicalDiagnosticsHelp": { "message": "Сведения о подключении в реальном времени для устранения неполадок." },
-  "reportCopiedOpenIssue": { "message": "Отчёт скопирован. Вставьте его в форму GitHub." },
-  "feedbackOpened": { "message": "Форма отзыва о звуке открыта." },
-  "targetLoudnessLabel": { "message": "Целевая громкость" },
-  "targetLoudnessHelp": { "message": "Задаёт уровень после выравнивания. Чем выше, тем сильнее." },
-  "siteTargetLoudnessHelp": { "message": "Переопределяет целевой уровень для этого сайта." },
-  "targetModeGentle": { "message": "Мягко" },
-  "targetModeBalanced": { "message": "Баланс" },
-  "targetModeStrong": { "message": "Сильно" },
-  "liftBlockedVolumeConflict": { "message": "Усиление приостановлено: несколько проигрывателей используют разную громкость." },
-  "liftBlockedVolumeUnknown": { "message": "Усиление ждёт надёжного значения громкости проигрывателя." },
-  "supportLoudEase": { "message": "Поддержать LoudEase" },
-  "supportLoudEaseHeading": { "message": "LoudEase вам помогает?" },
-  "supportLoudEaseHelp": { "message": "Честный отзыв в магазине или звезда на GitHub помогут другим найти проект. Награды или положительная оценка не требуются." },
-  "rateStore": { "message": "Оставить отзыв в Chrome Web Store" },
-  "starGitHub": { "message": "Поставить звезду на GitHub" },
-  "storeReviewOpened": { "message": "Отзывы Chrome Web Store открыты." },
-  "githubOpened": { "message": "Проект GitHub открыт." },
-  "appStoreName": { "message": "LoudEase: автонормализатор громкости" },
-  "autoSiteLabel": { "message": "Автоматически выравнивать громкость на этом сайте, без кликов." },
-  "statusAutoReady": { "message": "Автоматический режим включён" },
-  "welcomeTitle": { "message": "LoudEase готов к работе" },
-  "welcomeLead": { "message": "Настраивать ничего не нужно. Включите видео или музыку, и LoudEase сам выровняет громкую рекламу и тихие диалоги." },
-  "welcomeStep1": { "message": "Откройте страницу с видео или музыкой и нажмите воспроизведение." },
-  "welcomeStep2": { "message": "Значок ON на иконке в панели означает, что LoudEase выравнивает громкость этой вкладки." },
-  "welcomeStep3": { "message": "Закрепите LoudEase в меню с пазлом, чтобы значок всегда был на виду." },
-  "welcomeNote": { "message": "Звук обрабатывается только на вашем устройстве. Если звук сайта не удаётся подключить автоматически, откройте LoudEase один раз на этой вкладке для захвата всей вкладки." },
-  "noticeFullTabCapture": { "message": "Звук этого сайта нельзя подключить автоматически, поэтому используется захват всей вкладки." }
+  "generalTab": {
+    "message": "Общие"
+  },
+  "sitesTab": {
+    "message": "Правила сайтов"
+  },
+  "diagnosticsTab": {
+    "message": "Поддержка и диагностика"
+  },
+  "captureGestureTitle": {
+    "message": "Автоматически на большинстве сайтов"
+  },
+  "captureGestureHelp": {
+    "message": "LoudEase сам выравнивает громкость воспроизводимого видео и аудио, без кликов. Если Chrome защищает звук (кросс-доменный, DRM или собственный Web Audio страницы), откройте LoudEase один раз на этой вкладке для захвата всей вкладки. Лёгкий локальный наблюдатель использует только состояние медиа страницы; данные просмотра и аудио разработчику не передаются."
+  },
+  "generalHelp": {
+    "message": "Настройте внешний вид и поведение расширения по умолчанию."
+  },
+  "appearanceHeading": {
+    "message": "Оформление"
+  },
+  "languageLabel": {
+    "message": "Язык"
+  },
+  "languageHelp": {
+    "message": "Используется во всплывающем окне и на странице настроек."
+  },
+  "appearanceLabel": {
+    "message": "Тема"
+  },
+  "appearanceHelp": {
+    "message": "Используйте системную, светлую или тёмную тему."
+  },
+  "themeSystem": {
+    "message": "Системная"
+  },
+  "themeLight": {
+    "message": "Светлая"
+  },
+  "themeDark": {
+    "message": "Тёмная"
+  },
+  "switchToDarkTheme": {
+    "message": "Переключиться на тёмную тему"
+  },
+  "switchToLightTheme": {
+    "message": "Переключиться на светлую тему"
+  },
+  "defaultBalanceHeading": {
+    "message": "Баланс по умолчанию для всех сайтов"
+  },
+  "enabledHelp": {
+    "message": "Сохранять выравнивание включённым после подключения вкладки."
+  },
+  "playerLimitShort": {
+    "message": "Учитывать громкость проигрывателя"
+  },
+  "resetHelp": {
+    "message": "Удалить глобальные изменения и все правила сайтов."
+  },
+  "resetAction": {
+    "message": "Сбросить"
+  },
+  "siteRulesHelp": {
+    "message": "Переопределите глобальные значения для имени хоста."
+  },
+  "globalDefaultsHelp": {
+    "message": "Применяется ко всем подключённым сайтам, если правило сайта не переопределяет его."
+  },
+  "supportReportHelp": {
+    "message": "Создаёт безопасный отчёт для поддержки и сообщений об ошибках."
+  },
+  "openIssue": {
+    "message": "Сообщить о проблеме"
+  },
+  "tabLabel": {
+    "message": "Вкладка"
+  },
+  "reportPrivacyLabel": {
+    "message": "Границы конфиденциальности отчёта"
+  },
+  "voluntaryReportLabel": {
+    "message": "Добровольный отчёт"
+  },
+  "helpImproveHeading": {
+    "message": "Помогите улучшить LoudEase"
+  },
+  "voluntaryReportHelp": {
+    "message": "Ничего не отправляется автоматически. Просмотрите локальный отчёт и решите, отправлять ли его на GitHub."
+  },
+  "noAudioShared": {
+    "message": "Без аудио"
+  },
+  "noUrlsShared": {
+    "message": "Без URL и названий сайтов"
+  },
+  "noAccountDataShared": {
+    "message": "Без идентификаторов аккаунта"
+  },
+  "shareListeningFeedback": {
+    "message": "Поделиться впечатлением от звука"
+  },
+  "shareReport": {
+    "message": "Копировать отчёт и открыть GitHub"
+  },
+  "previewReport": {
+    "message": "Просмотреть включённые данные"
+  },
+  "technicalDiagnostics": {
+    "message": "Техническая диагностика"
+  },
+  "technicalDiagnosticsHelp": {
+    "message": "Сведения о подключении в реальном времени для устранения неполадок."
+  },
+  "reportCopiedOpenIssue": {
+    "message": "Отчёт скопирован. Вставьте его в форму GitHub."
+  },
+  "feedbackOpened": {
+    "message": "Форма отзыва о звуке открыта."
+  },
+  "targetLoudnessLabel": {
+    "message": "Целевая громкость"
+  },
+  "targetLoudnessHelp": {
+    "message": "Задаёт уровень после выравнивания. Чем выше, тем сильнее."
+  },
+  "siteTargetLoudnessHelp": {
+    "message": "Переопределяет целевой уровень для этого сайта."
+  },
+  "targetModeGentle": {
+    "message": "Мягко"
+  },
+  "targetModeBalanced": {
+    "message": "Баланс"
+  },
+  "targetModeStrong": {
+    "message": "Сильно"
+  },
+  "liftBlockedVolumeConflict": {
+    "message": "Усиление приостановлено: несколько проигрывателей используют разную громкость."
+  },
+  "liftBlockedVolumeUnknown": {
+    "message": "Усиление ждёт надёжного значения громкости проигрывателя."
+  },
+  "supportLoudEase": {
+    "message": "Поддержать LoudEase"
+  },
+  "supportLoudEaseHeading": {
+    "message": "LoudEase вам помогает?"
+  },
+  "supportLoudEaseHelp": {
+    "message": "Честный отзыв в магазине или звезда на GitHub помогут другим найти проект. Награды или положительная оценка не требуются."
+  },
+  "rateStore": {
+    "message": "Оставить отзыв в Chrome Web Store"
+  },
+  "starGitHub": {
+    "message": "Поставить звезду на GitHub"
+  },
+  "storeReviewOpened": {
+    "message": "Отзывы Chrome Web Store открыты."
+  },
+  "githubOpened": {
+    "message": "Проект GitHub открыт."
+  },
+  "appStoreName": {
+    "message": "LoudEase: автонормализатор громкости"
+  },
+  "autoSiteLabel": {
+    "message": "Автоматически выравнивать громкость на этом сайте, без кликов."
+  },
+  "statusAutoReady": {
+    "message": "Автоматический режим включён"
+  },
+  "welcomeTitle": {
+    "message": "LoudEase готов к работе"
+  },
+  "welcomeLead": {
+    "message": "Настраивать ничего не нужно. Включите видео или музыку, и LoudEase сам выровняет громкую рекламу и тихие диалоги."
+  },
+  "welcomeStep1": {
+    "message": "Откройте страницу с видео или музыкой и нажмите воспроизведение."
+  },
+  "welcomeStep2": {
+    "message": "Значок ON на иконке в панели означает, что LoudEase выравнивает громкость этой вкладки."
+  },
+  "welcomeStep3": {
+    "message": "Закрепите LoudEase в меню с пазлом, чтобы значок всегда был на виду."
+  },
+  "welcomeNote": {
+    "message": "Звук обрабатывается только на вашем устройстве. Если звук сайта не удаётся подключить автоматически, откройте LoudEase один раз на этой вкладке для захвата всей вкладки."
+  },
+  "noticeFullTabCapture": {
+    "message": "Звук этого сайта нельзя подключить автоматически, поэтому используется захват всей вкладки."
+  },
+  "modeHeading": {
+    "message": "Режим прослушивания"
+  },
+  "modeBalanced": {
+    "message": "Баланс"
+  },
+  "modeSpeech": {
+    "message": "Речь"
+  },
+  "modeNight": {
+    "message": "Ночной"
+  },
+  "modeMusic": {
+    "message": "Музыка"
+  },
+  "modeCustom": {
+    "message": "Свой"
+  },
+  "modeGlobalHelp": {
+    "message": "Выберите профиль DSP по умолчанию для всех сайтов."
+  },
+  "modeSiteHelp": {
+    "message": "Выберите профиль DSP для этого сайта."
+  },
+  "playerVolumeBadge": {
+    "message": "Плеер % ( dB)"
+  },
+  "autoActiveNoteTitle": {
+    "message": "Автоматически на обычных сайтах"
+  },
+  "autoActiveNoteHelp": {
+    "message": "LoudEase автоматически выравнивает обычный веб-звук. На защищённых страницах откройте окно расширения для захвата вкладки."
+  },
+  "playbackHeading": {
+    "message": "Воспроизведение и защита"
+  },
+  "playbackHelp": {
+    "message": "Основные параметры работы LoudEase в браузере."
+  },
+  "autoModeGlobalLabel": {
+    "message": "Автовыравнивание на обычных сайтах"
+  },
+  "autoModeGlobalHelp": {
+    "message": "Автоматически выравнивает громкость на YouTube, в подкастах и другом HTML5-медиа без нажатия на значок."
+  },
+  "playerLimitDetailedHelp": {
+    "message": "Учитывает ползунок громкости плеера (например, 50% звучит на 6 дБ тише). Отключите, чтобы игнорировать ненулевой ползунок и привести все сайты к единой громкости; режим без звука всегда остаётся тихим."
+  },
+  "modeSectionHelp": {
+    "message": "Выберите подходящий профиль прослушивания. Каждый режим задаёт динамику, предел усиления и скорость защиты."
+  },
+  "modeBalancedDesc": {
+    "message": "Рекомендуется на каждый день: ровная громкость между видео и естественная динамика."
+  },
+  "modeSpeechDesc": {
+    "message": "Усиливает тихую речь и подкасты до +21 дБ."
+  },
+  "modeNightDesc": {
+    "message": "Плотное выравнивание и мягкий целевой уровень (-18 LUFS) для ночи."
+  },
+  "modeMusicDesc": {
+    "message": "Бережное выравнивание с сохранением музыкального динамического диапазона."
+  },
+  "modeRecommendedTag": {
+    "message": "Рекомендуется"
+  },
+  "tuningHeading": {
+    "message": "Громкость и точная настройка"
+  },
+  "tuningHelp": {
+    "message": "Настройте целевой уровень громкости, подавление пиков и усиление тихих фрагментов."
+  },
+  "advancedTuningHeading": {
+    "message": "Расширенные настройки"
+  },
+  "advancedTuningHelp": {
+    "message": "Тонкое управление пределом усиления тихих записей и пользовательскими профилями."
+  },
+  "maxLiftLabel": {
+    "message": "Максимум усиления тихих звуков"
+  },
+  "maxLiftHelp": {
+    "message": "Ограничивает усиление очень тихих записей (ниже -37 дБ). Выше — лучше слышно тихие видео; ниже — меньше фонового шума."
+  },
+  "maxLiftAuto": {
+    "message": "Авто (по режиму)"
+  },
+  "maxLiftGentle": {
+    "message": "Мягко (+12 дБ · минимум шума)"
+  },
+  "maxLiftBalanced": {
+    "message": "Стандарт (+18 дБ)"
+  },
+  "maxLiftHigh": {
+    "message": "Высокий (+21 дБ · тихая речь)"
+  },
+  "maxLiftMax": {
+    "message": "Максимум (+24 дБ · очень тихо)"
+  },
+  "siteRespectLabel": {
+    "message": "Учёт громкости плеера"
+  },
+  "siteRespectHelp": {
+    "message": "Выберите, учитывать ли ползунок плеера на этом сайте или выравнивать всё к единой громкости."
+  },
+  "siteRespectInherit": {
+    "message": "Как в глобальных настройках"
+  },
+  "siteRespectOn": {
+    "message": "Учитывать громкость плеера"
+  },
+  "siteRespectOff": {
+    "message": "Игнорировать ползунок (единая громкость)"
+  },
+  "siteEditorHeading": {
+    "message": "Добавить или изменить правило сайта"
+  },
+  "siteSavedHeading": {
+    "message": "Сохранённые правила сайтов"
+  },
+  "sitePausedHeading": {
+    "message": "Приостановленные сайты (авторежим выкл.)"
+  },
+  "sitePausedHelp": {
+    "message": "Эти сайты были приостановлены во всплывающем окне. Их можно включить снова здесь."
+  },
+  "siteResumeAction": {
+    "message": "Возобновить"
+  },
+  "siteUnifyTag": {
+    "message": "Единая громкость"
+  },
+  "siteRespectTag": {
+    "message": "Учёт плеера"
+  },
+  "siteMaxBoostTag": {
+    "message": "Макс. +$1 дБ"
+  },
+  "siteFormHint": {
+    "message": "Введите домен (например, youtube.com) или нажмите на правило ниже для редактирования."
+  }
 }

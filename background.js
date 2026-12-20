@@ -302,12 +302,19 @@ function normalizeSiteKey(input = '') {
 
 function siteScopedSettings(input = {}) {
   const normalized = normalizeSettings(input);
-  return {
+  const scoped = {
     preset: normalized.preset,
     cutStrength: normalized.cutStrength,
     liftStrength: normalized.liftStrength,
     targetLoudnessDb: normalized.targetLoudnessDb
   };
+  if (typeof input.respectPlayerVolume === 'boolean') {
+    scoped.respectPlayerVolume = input.respectPlayerVolume;
+  }
+  if (normalized.maxLiftDb != null) {
+    scoped.maxLiftDb = normalized.maxLiftDb;
+  }
+  return scoped;
 }
 
 async function readSiteSettings() {
@@ -372,6 +379,7 @@ async function writeSettings(settings, options = {}) {
   await refreshAction(next);
   const effective = tabUrl ? await readSettingsForUrl(tabUrl) : next;
   await applyEffectiveSettingsToActiveCaptures();
+  await notifyAllAutoEngines();
   addEvent('settings:update', next);
   return effective;
 }
@@ -392,11 +400,23 @@ async function optionsState() {
     version: CURRENT_VERSION,
     settings: await readSettings(),
     siteSettings: await readSiteSettings(),
+    autoMode: await readAutoMode(),
     /* WVB_DEV_DIAGNOSTICS_START */
     localDiagnosticsEnabled,
     localDiagnosticsAvailable
     /* WVB_DEV_DIAGNOSTICS_END */
   };
+}
+
+async function notifyAllAutoEngines() {
+  try {
+    const tabs = await chrome.tabs.query({ url: ['http://*/*', 'https://*/*'] });
+    for (const tab of tabs.slice(0, 200)) {
+      if (Number.isInteger(tab?.id)) {
+        notifyAutoEngine(tab.id);
+      }
+    }
+  } catch (_) {}
 }
 
 async function saveSiteSettingsFromOptions(siteKey, settings = {}) {
@@ -408,6 +428,7 @@ async function saveSiteSettingsFromOptions(siteKey, settings = {}) {
   siteSettings[key] = siteScopedSettings(settings);
   await chrome.storage.sync.set({ [SITE_SETTINGS_KEY]: siteSettings });
   await applyEffectiveSettingsToActiveCaptures();
+  await notifyAllAutoEngines();
   addEvent('settings:site-options-update', { siteKey: key, ...siteSettings[key] });
   return { ok: true, siteKey: key, siteSettings: siteSettings[key], state: await optionsState() };
 }
@@ -421,15 +442,21 @@ async function deleteSiteSettingsFromOptions(siteKey) {
   delete siteSettings[key];
   await chrome.storage.sync.set({ [SITE_SETTINGS_KEY]: siteSettings });
   await applyEffectiveSettingsToActiveCaptures();
+  await notifyAllAutoEngines();
   addEvent('settings:site-options-delete', { siteKey: key });
   return { ok: true, siteKey: key, state: await optionsState() };
 }
 
 async function resetAllSettingsFromOptions() {
-  await chrome.storage.sync.set({ [STORAGE_KEY]: normalizeSettings(DEFAULT_SETTINGS), [SITE_SETTINGS_KEY]: {} });
+  await chrome.storage.sync.set({
+    [STORAGE_KEY]: normalizeSettings(DEFAULT_SETTINGS),
+    [SITE_SETTINGS_KEY]: {},
+    [AUTO_MODE_KEY]: { enabled: true, disabledSites: [] }
+  });
   const settings = await readSettings();
   await refreshAction(settings);
   await applyEffectiveSettingsToActiveCaptures();
+  await notifyAllAutoEngines();
   addEvent('settings:reset-all');
   return { ok: true, state: await optionsState() };
 }
@@ -1636,7 +1663,9 @@ function mergeAutoStatus(status, tabId, mode) {
   if (primary && !status.captureActive) {
     status.autoActive = true;
     for (const key of [
-      'averageInputDb', 'averageOutputDb', 'currentGainDb', 'averageLiftDb', 'averageReductionDb',
+      'averageInputDb', 'averageOutputDb', 'sourceMomentaryInputDb', 'stereoLoudnessOffsetDb',
+      'activeMode', 'foregroundConfidence', 'closedLoopTrimDb',
+      'currentGainDb', 'averageLiftDb', 'averageReductionDb',
       'signalTickCount', 'lastSignalAgeMs', 'quietDeficitDb', 'requestedLiftDb', 'effectiveMaxLiftDb',
       'playerMuted', 'playerVolumeCap'
     ]) {
@@ -2030,8 +2059,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message.type === 'WVB_SET_AUTO_MODE') {
       const result = await setAutoMode(message, String(message.tabUrl || ''));
       const tabId = Number(message.tabId);
-      if (Number.isInteger(tabId)) notifyAutoEngine(tabId);
-      return result;
+      if (Number.isInteger(tabId)) {
+        notifyAutoEngine(tabId);
+      } else {
+        await notifyAllAutoEngines();
+      }
+      return { ...result, state: await optionsState() };
     }
 
     if (message.type === 'WVB_FRAME_STATUS') {

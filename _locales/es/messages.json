@@ -344,69 +344,340 @@
   "actionTitlePaused": {
     "message": "LoudEase — en pausa"
   },
-  "generalTab": { "message": "General" },
-  "sitesTab": { "message": "Reglas de sitios" },
-  "diagnosticsTab": { "message": "Soporte y diagnóstico" },
-  "captureGestureTitle": { "message": "Automático en la mayoría de sitios" },
-  "captureGestureHelp": { "message": "LoudEase equilibra por sí solo el vídeo y el audio en reproducción, sin clics. Donde Chrome protege el audio (origen cruzado, DRM o Web Audio propio de la página), abre LoudEase una vez en esa pestaña para usar la captura de pestaña. Un observador local ligero usa solo el estado multimedia de la página; los datos de navegación y audio no se envían al desarrollador." },
-  "generalHelp": { "message": "Elige la apariencia y el comportamiento predeterminados de la extensión." },
-  "appearanceHeading": { "message": "Apariencia" },
-  "languageLabel": { "message": "Idioma" },
-  "languageHelp": { "message": "Se usa en la ventana y la página de ajustes." },
-  "appearanceLabel": { "message": "Tema" },
-  "appearanceHelp": { "message": "Sigue el sistema o elige claro u oscuro." },
-  "themeSystem": { "message": "Sistema" },
-  "themeLight": { "message": "Claro" },
-  "themeDark": { "message": "Oscuro" },
-  "switchToDarkTheme": { "message": "Cambiar al tema oscuro" },
-  "switchToLightTheme": { "message": "Cambiar al tema claro" },
-  "defaultBalanceHeading": { "message": "Balance predeterminado para todos los sitios" },
-  "enabledHelp": { "message": "Mantén el equilibrio activo cuando una pestaña esté conectada." },
-  "playerLimitShort": { "message": "Respetar el volumen del reproductor" },
-  "resetHelp": { "message": "Elimina los cambios globales y todas las reglas de sitios." },
-  "resetAction": { "message": "Restablecer" },
-  "siteRulesHelp": { "message": "Sustituye los valores globales para un nombre de host." },
-  "globalDefaultsHelp": { "message": "Se aplica a todos los sitios conectados salvo que una regla del sitio lo reemplace." },
-  "supportReportHelp": { "message": "Crea un informe sin datos sensibles para soporte y errores." },
-  "openIssue": { "message": "Informar de un problema" },
-  "tabLabel": { "message": "Pestaña" },
-  "reportPrivacyLabel": { "message": "Límites de privacidad del informe" },
-  "voluntaryReportLabel": { "message": "Informe voluntario" },
-  "helpImproveHeading": { "message": "Ayuda a mejorar LoudEase" },
-  "voluntaryReportHelp": { "message": "No se envía nada automáticamente. Revisa el informe local y decide si quieres enviarlo en GitHub." },
-  "noAudioShared": { "message": "Sin audio" },
-  "noUrlsShared": { "message": "Sin URL ni nombres de sitios" },
-  "noAccountDataShared": { "message": "Sin identificadores de cuenta" },
-  "shareListeningFeedback": { "message": "Compartir opinión de escucha" },
-  "shareReport": { "message": "Copiar informe y abrir GitHub" },
-  "previewReport": { "message": "Vista previa de los datos incluidos" },
-  "technicalDiagnostics": { "message": "Diagnóstico técnico" },
-  "technicalDiagnosticsHelp": { "message": "Detalles de conexión en vivo para resolver problemas." },
-  "reportCopiedOpenIssue": { "message": "Informe copiado. Pégalo en el formulario de GitHub." },
-  "feedbackOpened": { "message": "Formulario de opinión de escucha abierto." },
-  "targetLoudnessLabel": { "message": "Volumen objetivo" },
-  "targetLoudnessHelp": { "message": "Define el nivel tras equilibrar. Un valor mayor es más intenso." },
-  "siteTargetLoudnessHelp": { "message": "Sustituye el nivel objetivo para este sitio." },
-  "targetModeGentle": { "message": "Suave" },
-  "targetModeBalanced": { "message": "Equilibrado" },
-  "targetModeStrong": { "message": "Intenso" },
-  "liftBlockedVolumeConflict": { "message": "El aumento está en pausa porque varios reproductores usan volúmenes distintos." },
-  "liftBlockedVolumeUnknown": { "message": "El aumento espera una lectura fiable del volumen del reproductor." },
-  "supportLoudEase": { "message": "Apoya LoudEase" },
-  "supportLoudEaseHeading": { "message": "¿LoudEase te resulta útil?" },
-  "supportLoudEaseHelp": { "message": "Una reseña sincera en la tienda o una estrella en GitHub ayuda a otros usuarios a encontrar el proyecto. No se ofrece recompensa ni se pide una valoración positiva." },
-  "rateStore": { "message": "Reseñar en Chrome Web Store" },
-  "starGitHub": { "message": "Dar una estrella en GitHub" },
-  "storeReviewOpened": { "message": "Se abrieron las reseñas de Chrome Web Store." },
-  "githubOpened": { "message": "Se abrió el proyecto de GitHub." },
-  "appStoreName": { "message": "LoudEase: normalizador de volumen automático" },
-  "autoSiteLabel": { "message": "Equilibrar este sitio automáticamente, sin clics." },
-  "statusAutoReady": { "message": "El modo automático está activado" },
-  "welcomeTitle": { "message": "LoudEase está listo" },
-  "welcomeLead": { "message": "No hay nada que configurar. Reproduce un vídeo o música y LoudEase equilibra solo los anuncios fuertes y los diálogos bajos." },
-  "welcomeStep1": { "message": "Abre cualquier página de vídeo o música y pulsa reproducir." },
-  "welcomeStep2": { "message": "Si ves ON en el icono de la barra, LoudEase está equilibrando esta pestaña." },
-  "welcomeStep3": { "message": "Fija LoudEase desde el menú del puzle para mantener el icono a la vista." },
-  "welcomeNote": { "message": "El audio se procesa solo en tu dispositivo. Si el audio de un sitio no se puede conectar automáticamente, abre LoudEase una vez en esa pestaña para usar la captura de pestaña." },
-  "noticeFullTabCapture": { "message": "El audio de este sitio no se puede conectar automáticamente, por lo que se usa la captura de pestaña." }
+  "generalTab": {
+    "message": "General"
+  },
+  "sitesTab": {
+    "message": "Reglas de sitios"
+  },
+  "diagnosticsTab": {
+    "message": "Soporte y diagnóstico"
+  },
+  "captureGestureTitle": {
+    "message": "Automático en la mayoría de sitios"
+  },
+  "captureGestureHelp": {
+    "message": "LoudEase equilibra por sí solo el vídeo y el audio en reproducción, sin clics. Donde Chrome protege el audio (origen cruzado, DRM o Web Audio propio de la página), abre LoudEase una vez en esa pestaña para usar la captura de pestaña. Un observador local ligero usa solo el estado multimedia de la página; los datos de navegación y audio no se envían al desarrollador."
+  },
+  "generalHelp": {
+    "message": "Elige la apariencia y el comportamiento predeterminados de la extensión."
+  },
+  "appearanceHeading": {
+    "message": "Apariencia"
+  },
+  "languageLabel": {
+    "message": "Idioma"
+  },
+  "languageHelp": {
+    "message": "Se usa en la ventana y la página de ajustes."
+  },
+  "appearanceLabel": {
+    "message": "Tema"
+  },
+  "appearanceHelp": {
+    "message": "Sigue el sistema o elige claro u oscuro."
+  },
+  "themeSystem": {
+    "message": "Sistema"
+  },
+  "themeLight": {
+    "message": "Claro"
+  },
+  "themeDark": {
+    "message": "Oscuro"
+  },
+  "switchToDarkTheme": {
+    "message": "Cambiar al tema oscuro"
+  },
+  "switchToLightTheme": {
+    "message": "Cambiar al tema claro"
+  },
+  "defaultBalanceHeading": {
+    "message": "Balance predeterminado para todos los sitios"
+  },
+  "enabledHelp": {
+    "message": "Mantén el equilibrio activo cuando una pestaña esté conectada."
+  },
+  "playerLimitShort": {
+    "message": "Respetar el volumen del reproductor"
+  },
+  "resetHelp": {
+    "message": "Elimina los cambios globales y todas las reglas de sitios."
+  },
+  "resetAction": {
+    "message": "Restablecer"
+  },
+  "siteRulesHelp": {
+    "message": "Sustituye los valores globales para un nombre de host."
+  },
+  "globalDefaultsHelp": {
+    "message": "Se aplica a todos los sitios conectados salvo que una regla del sitio lo reemplace."
+  },
+  "supportReportHelp": {
+    "message": "Crea un informe sin datos sensibles para soporte y errores."
+  },
+  "openIssue": {
+    "message": "Informar de un problema"
+  },
+  "tabLabel": {
+    "message": "Pestaña"
+  },
+  "reportPrivacyLabel": {
+    "message": "Límites de privacidad del informe"
+  },
+  "voluntaryReportLabel": {
+    "message": "Informe voluntario"
+  },
+  "helpImproveHeading": {
+    "message": "Ayuda a mejorar LoudEase"
+  },
+  "voluntaryReportHelp": {
+    "message": "No se envía nada automáticamente. Revisa el informe local y decide si quieres enviarlo en GitHub."
+  },
+  "noAudioShared": {
+    "message": "Sin audio"
+  },
+  "noUrlsShared": {
+    "message": "Sin URL ni nombres de sitios"
+  },
+  "noAccountDataShared": {
+    "message": "Sin identificadores de cuenta"
+  },
+  "shareListeningFeedback": {
+    "message": "Compartir opinión de escucha"
+  },
+  "shareReport": {
+    "message": "Copiar informe y abrir GitHub"
+  },
+  "previewReport": {
+    "message": "Vista previa de los datos incluidos"
+  },
+  "technicalDiagnostics": {
+    "message": "Diagnóstico técnico"
+  },
+  "technicalDiagnosticsHelp": {
+    "message": "Detalles de conexión en vivo para resolver problemas."
+  },
+  "reportCopiedOpenIssue": {
+    "message": "Informe copiado. Pégalo en el formulario de GitHub."
+  },
+  "feedbackOpened": {
+    "message": "Formulario de opinión de escucha abierto."
+  },
+  "targetLoudnessLabel": {
+    "message": "Volumen objetivo"
+  },
+  "targetLoudnessHelp": {
+    "message": "Define el nivel tras equilibrar. Un valor mayor es más intenso."
+  },
+  "siteTargetLoudnessHelp": {
+    "message": "Sustituye el nivel objetivo para este sitio."
+  },
+  "targetModeGentle": {
+    "message": "Suave"
+  },
+  "targetModeBalanced": {
+    "message": "Equilibrado"
+  },
+  "targetModeStrong": {
+    "message": "Intenso"
+  },
+  "liftBlockedVolumeConflict": {
+    "message": "El aumento está en pausa porque varios reproductores usan volúmenes distintos."
+  },
+  "liftBlockedVolumeUnknown": {
+    "message": "El aumento espera una lectura fiable del volumen del reproductor."
+  },
+  "supportLoudEase": {
+    "message": "Apoya LoudEase"
+  },
+  "supportLoudEaseHeading": {
+    "message": "¿LoudEase te resulta útil?"
+  },
+  "supportLoudEaseHelp": {
+    "message": "Una reseña sincera en la tienda o una estrella en GitHub ayuda a otros usuarios a encontrar el proyecto. No se ofrece recompensa ni se pide una valoración positiva."
+  },
+  "rateStore": {
+    "message": "Reseñar en Chrome Web Store"
+  },
+  "starGitHub": {
+    "message": "Dar una estrella en GitHub"
+  },
+  "storeReviewOpened": {
+    "message": "Se abrieron las reseñas de Chrome Web Store."
+  },
+  "githubOpened": {
+    "message": "Se abrió el proyecto de GitHub."
+  },
+  "appStoreName": {
+    "message": "LoudEase: normalizador de volumen automático"
+  },
+  "autoSiteLabel": {
+    "message": "Equilibrar este sitio automáticamente, sin clics."
+  },
+  "statusAutoReady": {
+    "message": "El modo automático está activado"
+  },
+  "welcomeTitle": {
+    "message": "LoudEase está listo"
+  },
+  "welcomeLead": {
+    "message": "No hay nada que configurar. Reproduce un vídeo o música y LoudEase equilibra solo los anuncios fuertes y los diálogos bajos."
+  },
+  "welcomeStep1": {
+    "message": "Abre cualquier página de vídeo o música y pulsa reproducir."
+  },
+  "welcomeStep2": {
+    "message": "Si ves ON en el icono de la barra, LoudEase está equilibrando esta pestaña."
+  },
+  "welcomeStep3": {
+    "message": "Fija LoudEase desde el menú del puzle para mantener el icono a la vista."
+  },
+  "welcomeNote": {
+    "message": "El audio se procesa solo en tu dispositivo. Si el audio de un sitio no se puede conectar automáticamente, abre LoudEase una vez en esa pestaña para usar la captura de pestaña."
+  },
+  "noticeFullTabCapture": {
+    "message": "El audio de este sitio no se puede conectar automáticamente, por lo que se usa la captura de pestaña."
+  },
+  "modeHeading": {
+    "message": "Modo de escucha"
+  },
+  "modeBalanced": {
+    "message": "Equilibrado"
+  },
+  "modeSpeech": {
+    "message": "Voz"
+  },
+  "modeNight": {
+    "message": "Noche"
+  },
+  "modeMusic": {
+    "message": "Música"
+  },
+  "modeCustom": {
+    "message": "Personalizado"
+  },
+  "modeGlobalHelp": {
+    "message": "Elige el perfil DSP predeterminado para todos los sitios."
+  },
+  "modeSiteHelp": {
+    "message": "Elige un perfil DSP para este sitio."
+  },
+  "playerVolumeBadge": {
+    "message": "Reproductor % ( dB)"
+  },
+  "autoActiveNoteTitle": {
+    "message": "Automático en páginas normales"
+  },
+  "autoActiveNoteHelp": {
+    "message": "LoudEase equilibra el audio web normal automáticamente. En páginas protegidas, abre el menú para usar la captura de pestaña."
+  },
+  "playbackHeading": {
+    "message": "Reproducción y protección"
+  },
+  "playbackHelp": {
+    "message": "Controles principales de cómo funciona LoudEase en tu navegador."
+  },
+  "autoModeGlobalLabel": {
+    "message": "Equilibrio automático en sitios normales"
+  },
+  "autoModeGlobalHelp": {
+    "message": "Normaliza automáticamente YouTube, pódcasts y otros medios HTML5 sin hacer clic en el icono."
+  },
+  "playerLimitDetailedHelp": {
+    "message": "Sigue el control de volumen de cada reproductor (p. ej., 50 % suena 6 dB más suave). Desactívalo para ignorar el deslizador y unificar todos los sitios al mismo nivel; el silencio siempre se mantiene."
+  },
+  "modeSectionHelp": {
+    "message": "Elige el estilo de escucha ideal para tu contenido. Cada modo ajusta la dinámica, el límite de realce y la velocidad de protección."
+  },
+  "modeBalancedDesc": {
+    "message": "Recomendado para uso diario: alinea videos con fluidez conservando dinámica natural."
+  },
+  "modeSpeechDesc": {
+    "message": "Realza voces suaves y pódcasts con hasta +21 dB de refuerzo."
+  },
+  "modeNightDesc": {
+    "message": "Control más firme y objetivo suave (-18 LUFS) para ver de noche sin sobresaltos."
+  },
+  "modeMusicDesc": {
+    "message": "Nivelación suave que preserva el rango dinámico musical y orquestal."
+  },
+  "modeRecommendedTag": {
+    "message": "Recomendado"
+  },
+  "tuningHeading": {
+    "message": "Sonoridad y ajuste fino"
+  },
+  "tuningHelp": {
+    "message": "Ajusta el nivel objetivo calibrado y la intensidad para atenuar picos o elevar pasajes bajos."
+  },
+  "advancedTuningHeading": {
+    "message": "Personalización avanzada"
+  },
+  "advancedTuningHelp": {
+    "message": "Ajustes detallados para el límite máximo de realce y perfiles personalizados."
+  },
+  "maxLiftLabel": {
+    "message": "Realce máximo de sonidos bajos"
+  },
+  "maxLiftHelp": {
+    "message": "Limita cuánto se amplifican las grabaciones muy bajas (por debajo de -37 dB). Valores altos suben más los videos susurrados; valores bajos reducen el ruido de fondo."
+  },
+  "maxLiftAuto": {
+    "message": "Automático (según el modo)"
+  },
+  "maxLiftGentle": {
+    "message": "Suave (+12 dB · mínimo ruido)"
+  },
+  "maxLiftBalanced": {
+    "message": "Estándar (+18 dB)"
+  },
+  "maxLiftHigh": {
+    "message": "Alto (+21 dB · voces suaves)"
+  },
+  "maxLiftMax": {
+    "message": "Máximo (+24 dB · audio muy bajo)"
+  },
+  "siteRespectLabel": {
+    "message": "Control del volumen del reproductor"
+  },
+  "siteRespectHelp": {
+    "message": "Elige si este sitio sigue su propio control de volumen o lo ignora para unificar la sonoridad."
+  },
+  "siteRespectInherit": {
+    "message": "Seguir ajuste global"
+  },
+  "siteRespectOn": {
+    "message": "Respetar volumen del reproductor"
+  },
+  "siteRespectOff": {
+    "message": "Ignorar deslizador (unificar sonoridad)"
+  },
+  "siteEditorHeading": {
+    "message": "Añadir o editar regla de sitio"
+  },
+  "siteSavedHeading": {
+    "message": "Reglas de sitio guardadas"
+  },
+  "sitePausedHeading": {
+    "message": "Sitios en pausa (equilibrio automático desactivado)"
+  },
+  "sitePausedHelp": {
+    "message": "Estos sitios se pausaron desde el panel emergente. Reactívalos aquí cuando quieras."
+  },
+  "siteResumeAction": {
+    "message": "Reanudar"
+  },
+  "siteUnifyTag": {
+    "message": "Unificar volumen"
+  },
+  "siteRespectTag": {
+    "message": "Respetar volumen"
+  },
+  "siteMaxBoostTag": {
+    "message": "Máx. +$1 dB"
+  },
+  "siteFormHint": {
+    "message": "Escribe un dominio como youtube.com o haz clic en una regla guardada para editarla."
+  }
 }

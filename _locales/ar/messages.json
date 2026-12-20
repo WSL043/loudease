@@ -344,69 +344,340 @@
   "actionTitlePaused": {
     "message": "LoudEase — متوقف مؤقتًا"
   },
-  "generalTab": { "message": "عام" },
-  "sitesTab": { "message": "قواعد المواقع" },
-  "diagnosticsTab": { "message": "الدعم والتشخيص" },
-  "captureGestureTitle": { "message": "تلقائي في معظم المواقع" },
-  "captureGestureHelp": { "message": "يوازن LoudEase الفيديو والصوت قيد التشغيل تلقائيًا دون أي نقر. عندما يحمي Chrome الصوت (عبر النطاقات أو DRM أو Web Audio الخاص بالصفحة)، افتح LoudEase مرة واحدة في تلك التبويبة لاستخدام التقاط التبويبة كاملة. يستخدم مراقب محلي خفيف حالة وسائط الصفحة فقط، ولا تُرسل بيانات التصفح أو الصوت إلى المطوّر." },
-  "generalHelp": { "message": "اختر المظهر والسلوك الافتراضيين للإضافة." },
-  "appearanceHeading": { "message": "المظهر" },
-  "languageLabel": { "message": "اللغة" },
-  "languageHelp": { "message": "تُستخدم في النافذة المنبثقة وصفحة الإعدادات." },
-  "appearanceLabel": { "message": "السمة" },
-  "appearanceHelp": { "message": "اتبع النظام أو اختر الفاتح أو الداكن." },
-  "themeSystem": { "message": "النظام" },
-  "themeLight": { "message": "فاتح" },
-  "themeDark": { "message": "داكن" },
-  "switchToDarkTheme": { "message": "التبديل إلى السمة الداكنة" },
-  "switchToLightTheme": { "message": "التبديل إلى السمة الفاتحة" },
-  "defaultBalanceHeading": { "message": "التوازن الافتراضي لجميع المواقع" },
-  "enabledHelp": { "message": "أبقِ موازنة الصوت مفعلة عند توصيل علامة تبويب." },
-  "playerLimitShort": { "message": "احترام مستوى صوت المشغل" },
-  "resetHelp": { "message": "إزالة التغييرات العامة وجميع قواعد المواقع." },
-  "resetAction": { "message": "إعادة تعيين" },
-  "siteRulesHelp": { "message": "تجاوز الإعدادات العامة لاسم مضيف." },
-  "globalDefaultsHelp": { "message": "يُطبّق على جميع المواقع المتصلة ما لم تتجاوزه قاعدة موقع." },
-  "supportReportHelp": { "message": "ينشئ تقريرًا يحمي الخصوصية للدعم والإبلاغ عن الأخطاء." },
-  "openIssue": { "message": "الإبلاغ عن مشكلة" },
-  "tabLabel": { "message": "علامة تبويب" },
-  "reportPrivacyLabel": { "message": "حدود خصوصية التقرير" },
-  "voluntaryReportLabel": { "message": "تقرير طوعي" },
-  "helpImproveHeading": { "message": "ساعد في تحسين LoudEase" },
-  "voluntaryReportHelp": { "message": "لا يتم إرسال أي شيء تلقائيا. راجع التقرير المحلي ثم اختر ما إذا كنت تريد إرساله على GitHub." },
-  "noAudioShared": { "message": "بدون صوت" },
-  "noUrlsShared": { "message": "بدون روابط أو أسماء مواقع" },
-  "noAccountDataShared": { "message": "بدون معرفات حساب" },
-  "shareListeningFeedback": { "message": "مشاركة ملاحظات الاستماع" },
-  "shareReport": { "message": "نسخ التقرير وفتح GitHub" },
-  "previewReport": { "message": "معاينة البيانات المضمنة" },
-  "technicalDiagnostics": { "message": "التشخيص الفني" },
-  "technicalDiagnosticsHelp": { "message": "تفاصيل الاتصال المباشر لاستكشاف الأخطاء وإصلاحها." },
-  "reportCopiedOpenIssue": { "message": "تم نسخ التقرير. الصقه في نموذج GitHub." },
-  "feedbackOpened": { "message": "تم فتح نموذج ملاحظات الاستماع." },
-  "targetLoudnessLabel": { "message": "مستوى الصوت المستهدف" },
-  "targetLoudnessHelp": { "message": "يضبط المستوى بعد الموازنة. القيمة الأعلى تعني صوتًا أقوى." },
-  "siteTargetLoudnessHelp": { "message": "يتجاوز المستوى المستهدف لهذا الموقع." },
-  "targetModeGentle": { "message": "هادئ" },
-  "targetModeBalanced": { "message": "متوازن" },
-  "targetModeStrong": { "message": "قوي" },
-  "liftBlockedVolumeConflict": { "message": "تم إيقاف الرفع لأن عدة مشغلات تستخدم مستويات صوت مختلفة." },
-  "liftBlockedVolumeUnknown": { "message": "ينتظر الرفع قراءة موثوقة لمستوى صوت المشغل." },
-  "supportLoudEase": { "message": "ادعم LoudEase" },
-  "supportLoudEaseHeading": { "message": "هل يساعدك LoudEase؟" },
-  "supportLoudEaseHelp": { "message": "تساعد المراجعة الصادقة في المتجر أو نجمة GitHub مستمعين آخرين على العثور على المشروع. لا توجد مكافأة ولا يُطلب تقييم إيجابي." },
-  "rateStore": { "message": "مراجعة في Chrome Web Store" },
-  "starGitHub": { "message": "إضافة نجمة على GitHub" },
-  "storeReviewOpened": { "message": "تم فتح مراجعات Chrome Web Store." },
-  "githubOpened": { "message": "تم فتح مشروع GitHub." },
-  "appStoreName": { "message": "LoudEase: موازن الصوت التلقائي" },
-  "autoSiteLabel": { "message": "موازنة هذا الموقع تلقائيًا دون نقر." },
-  "statusAutoReady": { "message": "الوضع التلقائي قيد التشغيل" },
-  "welcomeTitle": { "message": "LoudEase جاهز" },
-  "welcomeLead": { "message": "لا شيء لإعداده. شغّل فيديو أو موسيقى وسيوازن LoudEase تلقائيًا الإعلانات العالية والحوار الخافت." },
-  "welcomeStep1": { "message": "افتح أي صفحة فيديو أو موسيقى وابدأ التشغيل." },
-  "welcomeStep2": { "message": "إذا ظهرت كلمة ON على أيقونة شريط الأدوات فهذا يعني أن LoudEase يوازن هذه التبويبة." },
-  "welcomeStep3": { "message": "ثبّت LoudEase من قائمة قطعة الأحجية لتبقى الأيقونة ظاهرة." },
-  "welcomeNote": { "message": "تُعالَج الصوتيات على جهازك فقط. إذا تعذّر ربط صوت موقع ما تلقائيًا، فافتح LoudEase مرة واحدة في تلك التبويبة لاستخدام التقاط التبويبة كاملة." },
-  "noticeFullTabCapture": { "message": "تعذّر ربط صوت هذا الموقع تلقائيًا، لذلك يُستخدم التقاط التبويبة كاملة." }
+  "generalTab": {
+    "message": "عام"
+  },
+  "sitesTab": {
+    "message": "قواعد المواقع"
+  },
+  "diagnosticsTab": {
+    "message": "الدعم والتشخيص"
+  },
+  "captureGestureTitle": {
+    "message": "تلقائي في معظم المواقع"
+  },
+  "captureGestureHelp": {
+    "message": "يوازن LoudEase الفيديو والصوت قيد التشغيل تلقائيًا دون أي نقر. عندما يحمي Chrome الصوت (عبر النطاقات أو DRM أو Web Audio الخاص بالصفحة)، افتح LoudEase مرة واحدة في تلك التبويبة لاستخدام التقاط التبويبة كاملة. يستخدم مراقب محلي خفيف حالة وسائط الصفحة فقط، ولا تُرسل بيانات التصفح أو الصوت إلى المطوّر."
+  },
+  "generalHelp": {
+    "message": "اختر المظهر والسلوك الافتراضيين للإضافة."
+  },
+  "appearanceHeading": {
+    "message": "المظهر"
+  },
+  "languageLabel": {
+    "message": "اللغة"
+  },
+  "languageHelp": {
+    "message": "تُستخدم في النافذة المنبثقة وصفحة الإعدادات."
+  },
+  "appearanceLabel": {
+    "message": "السمة"
+  },
+  "appearanceHelp": {
+    "message": "اتبع النظام أو اختر الفاتح أو الداكن."
+  },
+  "themeSystem": {
+    "message": "النظام"
+  },
+  "themeLight": {
+    "message": "فاتح"
+  },
+  "themeDark": {
+    "message": "داكن"
+  },
+  "switchToDarkTheme": {
+    "message": "التبديل إلى السمة الداكنة"
+  },
+  "switchToLightTheme": {
+    "message": "التبديل إلى السمة الفاتحة"
+  },
+  "defaultBalanceHeading": {
+    "message": "التوازن الافتراضي لجميع المواقع"
+  },
+  "enabledHelp": {
+    "message": "أبقِ موازنة الصوت مفعلة عند توصيل علامة تبويب."
+  },
+  "playerLimitShort": {
+    "message": "احترام مستوى صوت المشغل"
+  },
+  "resetHelp": {
+    "message": "إزالة التغييرات العامة وجميع قواعد المواقع."
+  },
+  "resetAction": {
+    "message": "إعادة تعيين"
+  },
+  "siteRulesHelp": {
+    "message": "تجاوز الإعدادات العامة لاسم مضيف."
+  },
+  "globalDefaultsHelp": {
+    "message": "يُطبّق على جميع المواقع المتصلة ما لم تتجاوزه قاعدة موقع."
+  },
+  "supportReportHelp": {
+    "message": "ينشئ تقريرًا يحمي الخصوصية للدعم والإبلاغ عن الأخطاء."
+  },
+  "openIssue": {
+    "message": "الإبلاغ عن مشكلة"
+  },
+  "tabLabel": {
+    "message": "علامة تبويب"
+  },
+  "reportPrivacyLabel": {
+    "message": "حدود خصوصية التقرير"
+  },
+  "voluntaryReportLabel": {
+    "message": "تقرير طوعي"
+  },
+  "helpImproveHeading": {
+    "message": "ساعد في تحسين LoudEase"
+  },
+  "voluntaryReportHelp": {
+    "message": "لا يتم إرسال أي شيء تلقائيا. راجع التقرير المحلي ثم اختر ما إذا كنت تريد إرساله على GitHub."
+  },
+  "noAudioShared": {
+    "message": "بدون صوت"
+  },
+  "noUrlsShared": {
+    "message": "بدون روابط أو أسماء مواقع"
+  },
+  "noAccountDataShared": {
+    "message": "بدون معرفات حساب"
+  },
+  "shareListeningFeedback": {
+    "message": "مشاركة ملاحظات الاستماع"
+  },
+  "shareReport": {
+    "message": "نسخ التقرير وفتح GitHub"
+  },
+  "previewReport": {
+    "message": "معاينة البيانات المضمنة"
+  },
+  "technicalDiagnostics": {
+    "message": "التشخيص الفني"
+  },
+  "technicalDiagnosticsHelp": {
+    "message": "تفاصيل الاتصال المباشر لاستكشاف الأخطاء وإصلاحها."
+  },
+  "reportCopiedOpenIssue": {
+    "message": "تم نسخ التقرير. الصقه في نموذج GitHub."
+  },
+  "feedbackOpened": {
+    "message": "تم فتح نموذج ملاحظات الاستماع."
+  },
+  "targetLoudnessLabel": {
+    "message": "مستوى الصوت المستهدف"
+  },
+  "targetLoudnessHelp": {
+    "message": "يضبط المستوى بعد الموازنة. القيمة الأعلى تعني صوتًا أقوى."
+  },
+  "siteTargetLoudnessHelp": {
+    "message": "يتجاوز المستوى المستهدف لهذا الموقع."
+  },
+  "targetModeGentle": {
+    "message": "هادئ"
+  },
+  "targetModeBalanced": {
+    "message": "متوازن"
+  },
+  "targetModeStrong": {
+    "message": "قوي"
+  },
+  "liftBlockedVolumeConflict": {
+    "message": "تم إيقاف الرفع لأن عدة مشغلات تستخدم مستويات صوت مختلفة."
+  },
+  "liftBlockedVolumeUnknown": {
+    "message": "ينتظر الرفع قراءة موثوقة لمستوى صوت المشغل."
+  },
+  "supportLoudEase": {
+    "message": "ادعم LoudEase"
+  },
+  "supportLoudEaseHeading": {
+    "message": "هل يساعدك LoudEase؟"
+  },
+  "supportLoudEaseHelp": {
+    "message": "تساعد المراجعة الصادقة في المتجر أو نجمة GitHub مستمعين آخرين على العثور على المشروع. لا توجد مكافأة ولا يُطلب تقييم إيجابي."
+  },
+  "rateStore": {
+    "message": "مراجعة في Chrome Web Store"
+  },
+  "starGitHub": {
+    "message": "إضافة نجمة على GitHub"
+  },
+  "storeReviewOpened": {
+    "message": "تم فتح مراجعات Chrome Web Store."
+  },
+  "githubOpened": {
+    "message": "تم فتح مشروع GitHub."
+  },
+  "appStoreName": {
+    "message": "LoudEase: موازن الصوت التلقائي"
+  },
+  "autoSiteLabel": {
+    "message": "موازنة هذا الموقع تلقائيًا دون نقر."
+  },
+  "statusAutoReady": {
+    "message": "الوضع التلقائي قيد التشغيل"
+  },
+  "welcomeTitle": {
+    "message": "LoudEase جاهز"
+  },
+  "welcomeLead": {
+    "message": "لا شيء لإعداده. شغّل فيديو أو موسيقى وسيوازن LoudEase تلقائيًا الإعلانات العالية والحوار الخافت."
+  },
+  "welcomeStep1": {
+    "message": "افتح أي صفحة فيديو أو موسيقى وابدأ التشغيل."
+  },
+  "welcomeStep2": {
+    "message": "إذا ظهرت كلمة ON على أيقونة شريط الأدوات فهذا يعني أن LoudEase يوازن هذه التبويبة."
+  },
+  "welcomeStep3": {
+    "message": "ثبّت LoudEase من قائمة قطعة الأحجية لتبقى الأيقونة ظاهرة."
+  },
+  "welcomeNote": {
+    "message": "تُعالَج الصوتيات على جهازك فقط. إذا تعذّر ربط صوت موقع ما تلقائيًا، فافتح LoudEase مرة واحدة في تلك التبويبة لاستخدام التقاط التبويبة كاملة."
+  },
+  "noticeFullTabCapture": {
+    "message": "تعذّر ربط صوت هذا الموقع تلقائيًا، لذلك يُستخدم التقاط التبويبة كاملة."
+  },
+  "modeHeading": {
+    "message": "وضع الاستماع"
+  },
+  "modeBalanced": {
+    "message": "متوازن"
+  },
+  "modeSpeech": {
+    "message": "الصوت البشري"
+  },
+  "modeNight": {
+    "message": "ليلي"
+  },
+  "modeMusic": {
+    "message": "موسيقى"
+  },
+  "modeCustom": {
+    "message": "مخصص"
+  },
+  "modeGlobalHelp": {
+    "message": "اختر ملف المعالجة الصوتي الافتراضي لجميع المواقع."
+  },
+  "modeSiteHelp": {
+    "message": "اختر ملف المعالجة الصوتي لهذا الموقع."
+  },
+  "playerVolumeBadge": {
+    "message": "المشغّل % ( dB)"
+  },
+  "autoActiveNoteTitle": {
+    "message": "تلقائي في الصفحات العادية"
+  },
+  "autoActiveNoteHelp": {
+    "message": "يوازن LoudEase صوت الويب العادي تلقائياً. في الصفحات المحمية افتح النافذة المنبثقة لالتقاط صوت التبويب."
+  },
+  "playbackHeading": {
+    "message": "التشغيل والحماية"
+  },
+  "playbackHelp": {
+    "message": "الإعدادات الأساسية لكيفية عمل LoudEase عبر المتصفح."
+  },
+  "autoModeGlobalLabel": {
+    "message": "موازنة تلقائية للمواقع العادية"
+  },
+  "autoModeGlobalHelp": {
+    "message": "توحيد مستوى الصوت تلقائيًا في YouTube والبودكاست ووسائط HTML5 دون النقر على الأيقونة."
+  },
+  "playerLimitDetailedHelp": {
+    "message": "يتبع شريط الصوت في كل مشغّل (مثلاً 50% يبقى أهدأ بـ 6 dB). أوقفه لتجاهل شريط المشغّل وتوحيد كل المواقع على مستوى واحد، مع إبقاء الكتم صامتًا دائمًا."
+  },
+  "modeSectionHelp": {
+    "message": "اختر أسلوب الاستماع المناسب لمحتواك؛ يضبط كل وضع الديناميكية وسقف الرفع وسرعة الحماية."
+  },
+  "modeBalancedDesc": {
+    "message": "موصى به يوميًا: توحيد سلس بين الفيديوهات مع الحفاظ على الديناميكية الطبيعية."
+  },
+  "modeSpeechDesc": {
+    "message": "يوضح الأصوات الخافتة والبودكاست برفع يصل إلى +21 dB."
+  },
+  "modeNightDesc": {
+    "message": "تحكم أدق وهدف أهدأ (-18 LUFS) للمشاهدة الليلية دون مفاجآت."
+  },
+  "modeMusicDesc": {
+    "message": "توازن لطيف يحافظ على المدى الديناميكي للموسيقى."
+  },
+  "modeRecommendedTag": {
+    "message": "موصى به"
+  },
+  "tuningHeading": {
+    "message": "مستوى الصوت والضبط الدقيق"
+  },
+  "tuningHelp": {
+    "message": "اضبط المستوى المستهدف وقوة خفض القمم العالية أو رفع المقاطع الهادئة."
+  },
+  "advancedTuningHeading": {
+    "message": "تخصيص متقدم"
+  },
+  "advancedTuningHelp": {
+    "message": "تحكم دقيق في الحد الأقصى لرفع التسجيلات الخافتة والملفات المخصصة."
+  },
+  "maxLiftLabel": {
+    "message": "الحد الأقصى لرفع الصوت الخافت"
+  },
+  "maxLiftHelp": {
+    "message": "يحدد أقصى رفع للتسجيلات شديدة الانخفاض (أقل من -37 dB). القيم الأعلى ترفع الفيديوهات الخافتة أكثر والأقل تقلل ضوضاء الخلفية."
+  },
+  "maxLiftAuto": {
+    "message": "تلقائي (حسب الوضع)"
+  },
+  "maxLiftGentle": {
+    "message": "لطيف (+12 dB · أقل ضوضاء)"
+  },
+  "maxLiftBalanced": {
+    "message": "قياسي (+18 dB)"
+  },
+  "maxLiftHigh": {
+    "message": "عالٍ (+21 dB · للأصوات الخافتة)"
+  },
+  "maxLiftMax": {
+    "message": "أقصى (+24 dB · للتسجيلات شديدة الخفوت)"
+  },
+  "siteRespectLabel": {
+    "message": "التعامل مع صوت المشغّل"
+  },
+  "siteRespectHelp": {
+    "message": "اختر ما إذا كان هذا الموقع يتبع شريط صوت المشغّل أو يتجاهله لتوحيد المستوى."
+  },
+  "siteRespectInherit": {
+    "message": "اتباع الإعداد العام"
+  },
+  "siteRespectOn": {
+    "message": "احترام صوت المشغّل"
+  },
+  "siteRespectOff": {
+    "message": "تجاهل شريط المشغّل (توحيد المستوى)"
+  },
+  "siteEditorHeading": {
+    "message": "إضافة أو تعديل قاعدة موقع"
+  },
+  "siteSavedHeading": {
+    "message": "قواعد المواقع المحفوظة"
+  },
+  "sitePausedHeading": {
+    "message": "المواقع المتوقفة مؤقتًا (الوضع التلقائي متوقف)"
+  },
+  "sitePausedHelp": {
+    "message": "تم إيقاف هذه المواقع مؤقتًا من النافذة المنبثقة ويمكن استئنافها هنا في أي وقت."
+  },
+  "siteResumeAction": {
+    "message": "استئناف"
+  },
+  "siteUnifyTag": {
+    "message": "توحيد الصوت"
+  },
+  "siteRespectTag": {
+    "message": "احترام المشغّل"
+  },
+  "siteMaxBoostTag": {
+    "message": "حد +$1 dB"
+  },
+  "siteFormHint": {
+    "message": "أدخل نطاقًا مثل youtube.com أو انقر على قاعدة محفوظة أدناه للتعديل."
+  }
 }

@@ -321,10 +321,10 @@
     "message": "分析"
   },
   "reductionLabel": {
-    "message": "减少"
+    "message": "压低"
   },
   "liftLabel": {
-    "message": "举起"
+    "message": "抬升"
   },
   "errorsLabel": {
     "message": "错误"
@@ -344,69 +344,340 @@
   "actionTitlePaused": {
     "message": "LoudEase — 已暂停"
   },
-  "generalTab": { "message": "常规" },
-  "sitesTab": { "message": "站点规则" },
-  "diagnosticsTab": { "message": "反馈与诊断" },
-  "captureGestureTitle": { "message": "大多数网站自动生效" },
-  "captureGestureHelp": { "message": "LoudEase 会自动平衡正在播放的视频和音频，无需点击。遇到 Chrome 保护的音频（跨域、DRM 或页面自建 Web Audio）时，在该标签页打开一次 LoudEase 即可改用整页接管。轻量本地观察器只读取页面媒体状态；浏览与音频数据不会发送给开发者。" },
-  "generalHelp": { "message": "设置扩展的默认外观和行为。" },
-  "appearanceHeading": { "message": "外观" },
-  "languageLabel": { "message": "语言" },
-  "languageHelp": { "message": "用于扩展窗口和设置页面。" },
-  "appearanceLabel": { "message": "主题" },
-  "appearanceHelp": { "message": "跟随系统，或选择浅色、深色。" },
-  "themeSystem": { "message": "跟随系统" },
-  "themeLight": { "message": "浅色" },
-  "themeDark": { "message": "深色" },
-  "switchToDarkTheme": { "message": "切换到深色主题" },
-  "switchToLightTheme": { "message": "切换到浅色主题" },
-  "defaultBalanceHeading": { "message": "所有网站的默认平衡" },
-  "enabledHelp": { "message": "标签页接管后保持音量平衡。" },
-  "playerLimitShort": { "message": "尊重播放器音量" },
-  "resetHelp": { "message": "清除全局更改和全部站点规则。" },
-  "resetAction": { "message": "重置" },
-  "siteRulesHelp": { "message": "按网站域名覆盖全局默认强度。" },
-  "globalDefaultsHelp": { "message": "适用于所有已接管网站；站点规则可单独覆盖。" },
-  "supportReportHelp": { "message": "生成已脱敏的报告，用于问题反馈和支持。" },
-  "openIssue": { "message": "提交问题" },
-  "tabLabel": { "message": "标签页" },
-  "reportPrivacyLabel": { "message": "报告隐私边界" },
-  "voluntaryReportLabel": { "message": "自愿报告" },
-  "helpImproveHeading": { "message": "帮助改进 LoudEase" },
-  "voluntaryReportHelp": { "message": "不会自动发送任何内容。先查看本地报告，再决定是否提交到 GitHub。" },
-  "noAudioShared": { "message": "不包含音频" },
-  "noUrlsShared": { "message": "不包含网址或站点名称" },
-  "noAccountDataShared": { "message": "不包含账户标识" },
-  "shareListeningFeedback": { "message": "分享听感反馈" },
-  "shareReport": { "message": "复制报告并打开 GitHub" },
-  "previewReport": { "message": "预览包含的数据" },
-  "technicalDiagnostics": { "message": "技术诊断" },
-  "technicalDiagnosticsHelp": { "message": "用于排查问题的实时连接详情。" },
-  "reportCopiedOpenIssue": { "message": "报告已复制，请粘贴到 GitHub 表单中。" },
-  "feedbackOpened": { "message": "已打开听感反馈表。" },
-  "targetLoudnessLabel": { "message": "目标响度" },
-  "targetLoudnessHelp": { "message": "调整平衡后的音量基准，数值越高越强劲。" },
-  "siteTargetLoudnessHelp": { "message": "为这个网站单独设置平衡后的音量基准。" },
-  "targetModeGentle": { "message": "舒缓" },
-  "targetModeBalanced": { "message": "平衡" },
-  "targetModeStrong": { "message": "强劲" },
-  "liftBlockedVolumeConflict": { "message": "多个播放器的音量不同，安静声音提升已暂停。" },
-  "liftBlockedVolumeUnknown": { "message": "正在等待可靠的播放器音量，安静声音暂不提升。" },
-  "supportLoudEase": { "message": "支持 LoudEase" },
-  "supportLoudEaseHeading": { "message": "LoudEase 对你有帮助吗？" },
-  "supportLoudEaseHelp": { "message": "真实的商店评价或 GitHub Star 能帮助其他用户找到项目；不提供奖励，也不要求好评。" },
-  "rateStore": { "message": "在 Chrome 商店评价" },
-  "starGitHub": { "message": "在 GitHub 点 Star" },
-  "storeReviewOpened": { "message": "已打开 Chrome 商店评价页。" },
-  "githubOpened": { "message": "已打开 GitHub 项目页。" },
-  "appStoreName": { "message": "LoudEase：自动音量均衡器" },
-  "autoSiteLabel": { "message": "自动平衡此网站的音量，无需点击。" },
-  "statusAutoReady": { "message": "自动模式已开启" },
-  "welcomeTitle": { "message": "LoudEase 已就绪" },
-  "welcomeLead": { "message": "无需设置。播放视频或音乐，LoudEase 会自动拉平突然的广告大声和听不清的小声对白。" },
-  "welcomeStep1": { "message": "打开任意视频或音乐页面并点击播放。" },
-  "welcomeStep2": { "message": "看工具栏图标上的 ON，表示 LoudEase 正在平衡当前标签页。" },
-  "welcomeStep3": { "message": "在拼图图标菜单里固定 LoudEase，图标就会一直显示。" },
-  "welcomeNote": { "message": "音频只在你的设备上处理。如果某个网站的音频无法自动接入，在该标签页打开一次 LoudEase 即可改用整页接管。" },
-  "noticeFullTabCapture": { "message": "此网站的音频无法自动接入，因此正在使用整页接管。" }
+  "generalTab": {
+    "message": "常规"
+  },
+  "sitesTab": {
+    "message": "站点规则"
+  },
+  "diagnosticsTab": {
+    "message": "反馈与诊断"
+  },
+  "captureGestureTitle": {
+    "message": "大多数网站自动生效"
+  },
+  "captureGestureHelp": {
+    "message": "LoudEase 会自动平衡正在播放的视频和音频，无需点击。遇到 Chrome 保护的音频（跨域、DRM 或页面自建 Web Audio）时，在该标签页打开一次 LoudEase 即可改用整页接管。轻量本地观察器只读取页面媒体状态；浏览与音频数据不会发送给开发者。"
+  },
+  "generalHelp": {
+    "message": "设置扩展的默认外观和行为。"
+  },
+  "appearanceHeading": {
+    "message": "外观"
+  },
+  "languageLabel": {
+    "message": "语言"
+  },
+  "languageHelp": {
+    "message": "用于扩展窗口和设置页面。"
+  },
+  "appearanceLabel": {
+    "message": "主题"
+  },
+  "appearanceHelp": {
+    "message": "跟随系统，或选择浅色、深色。"
+  },
+  "themeSystem": {
+    "message": "跟随系统"
+  },
+  "themeLight": {
+    "message": "浅色"
+  },
+  "themeDark": {
+    "message": "深色"
+  },
+  "switchToDarkTheme": {
+    "message": "切换到深色主题"
+  },
+  "switchToLightTheme": {
+    "message": "切换到浅色主题"
+  },
+  "defaultBalanceHeading": {
+    "message": "所有网站的默认平衡"
+  },
+  "enabledHelp": {
+    "message": "标签页接管后保持音量平衡。"
+  },
+  "playerLimitShort": {
+    "message": "尊重播放器音量"
+  },
+  "resetHelp": {
+    "message": "清除全局更改和全部站点规则。"
+  },
+  "resetAction": {
+    "message": "重置"
+  },
+  "siteRulesHelp": {
+    "message": "按网站域名覆盖全局默认强度。"
+  },
+  "globalDefaultsHelp": {
+    "message": "适用于所有已接管网站；站点规则可单独覆盖。"
+  },
+  "supportReportHelp": {
+    "message": "生成已脱敏的报告，用于问题反馈和支持。"
+  },
+  "openIssue": {
+    "message": "提交问题"
+  },
+  "tabLabel": {
+    "message": "标签页"
+  },
+  "reportPrivacyLabel": {
+    "message": "报告隐私边界"
+  },
+  "voluntaryReportLabel": {
+    "message": "自愿报告"
+  },
+  "helpImproveHeading": {
+    "message": "帮助改进 LoudEase"
+  },
+  "voluntaryReportHelp": {
+    "message": "不会自动发送任何内容。先查看本地报告，再决定是否提交到 GitHub。"
+  },
+  "noAudioShared": {
+    "message": "不包含音频"
+  },
+  "noUrlsShared": {
+    "message": "不包含网址或站点名称"
+  },
+  "noAccountDataShared": {
+    "message": "不包含账户标识"
+  },
+  "shareListeningFeedback": {
+    "message": "分享听感反馈"
+  },
+  "shareReport": {
+    "message": "复制报告并打开 GitHub"
+  },
+  "previewReport": {
+    "message": "预览包含的数据"
+  },
+  "technicalDiagnostics": {
+    "message": "技术诊断"
+  },
+  "technicalDiagnosticsHelp": {
+    "message": "用于排查问题的实时连接详情。"
+  },
+  "reportCopiedOpenIssue": {
+    "message": "报告已复制，请粘贴到 GitHub 表单中。"
+  },
+  "feedbackOpened": {
+    "message": "已打开听感反馈表。"
+  },
+  "targetLoudnessLabel": {
+    "message": "目标响度"
+  },
+  "targetLoudnessHelp": {
+    "message": "调整平衡后的音量基准，数值越高越强劲。"
+  },
+  "siteTargetLoudnessHelp": {
+    "message": "为这个网站单独设置平衡后的音量基准。"
+  },
+  "targetModeGentle": {
+    "message": "舒缓"
+  },
+  "targetModeBalanced": {
+    "message": "平衡"
+  },
+  "targetModeStrong": {
+    "message": "强劲"
+  },
+  "liftBlockedVolumeConflict": {
+    "message": "多个播放器的音量不同，安静声音提升已暂停。"
+  },
+  "liftBlockedVolumeUnknown": {
+    "message": "正在等待可靠的播放器音量，安静声音暂不提升。"
+  },
+  "supportLoudEase": {
+    "message": "支持 LoudEase"
+  },
+  "supportLoudEaseHeading": {
+    "message": "LoudEase 对你有帮助吗？"
+  },
+  "supportLoudEaseHelp": {
+    "message": "真实的商店评价或 GitHub Star 能帮助其他用户找到项目；不提供奖励，也不要求好评。"
+  },
+  "rateStore": {
+    "message": "在 Chrome 商店评价"
+  },
+  "starGitHub": {
+    "message": "在 GitHub 点 Star"
+  },
+  "storeReviewOpened": {
+    "message": "已打开 Chrome 商店评价页。"
+  },
+  "githubOpened": {
+    "message": "已打开 GitHub 项目页。"
+  },
+  "appStoreName": {
+    "message": "LoudEase：自动音量均衡器"
+  },
+  "autoSiteLabel": {
+    "message": "自动平衡此网站的音量，无需点击。"
+  },
+  "statusAutoReady": {
+    "message": "自动模式已开启"
+  },
+  "welcomeTitle": {
+    "message": "LoudEase 已就绪"
+  },
+  "welcomeLead": {
+    "message": "无需设置。播放视频或音乐，LoudEase 会自动拉平突然的广告大声和听不清的小声对白。"
+  },
+  "welcomeStep1": {
+    "message": "打开任意视频或音乐页面并点击播放。"
+  },
+  "welcomeStep2": {
+    "message": "看工具栏图标上的 ON，表示 LoudEase 正在平衡当前标签页。"
+  },
+  "welcomeStep3": {
+    "message": "在拼图图标菜单里固定 LoudEase，图标就会一直显示。"
+  },
+  "welcomeNote": {
+    "message": "音频只在你的设备上处理。如果某个网站的音频无法自动接入，在该标签页打开一次 LoudEase 即可改用整页接管。"
+  },
+  "noticeFullTabCapture": {
+    "message": "此网站的音频无法自动接入，因此正在使用整页接管。"
+  },
+  "modeHeading": {
+    "message": "收听模式"
+  },
+  "modeBalanced": {
+    "message": "平衡"
+  },
+  "modeSpeech": {
+    "message": "人声"
+  },
+  "modeNight": {
+    "message": "夜间"
+  },
+  "modeMusic": {
+    "message": "音乐"
+  },
+  "modeCustom": {
+    "message": "自定义"
+  },
+  "modeGlobalHelp": {
+    "message": "为所有站点选择默认音频处理模式。"
+  },
+  "modeSiteHelp": {
+    "message": "为当前站点单独指定音频处理模式。"
+  },
+  "playerVolumeBadge": {
+    "message": "播放器 % ( dB)"
+  },
+  "autoActiveNoteTitle": {
+    "message": "常规网页自动平衡"
+  },
+  "autoActiveNoteHelp": {
+    "message": "普通网页音视频会自动生效。遇到受保护或纯 WebAudio 页面时，点一次扩展图标即可启用标签页捕获。"
+  },
+  "playbackHeading": {
+    "message": "播放与音量保护"
+  },
+  "playbackHelp": {
+    "message": "控制 LoudEase 在浏览器中的默认运行与音量行为。"
+  },
+  "autoModeGlobalLabel": {
+    "message": "普通网站自动平衡"
+  },
+  "autoModeGlobalHelp": {
+    "message": "打开 YouTube、B 站、抖音、播客等网页即可自动生效，无需逐个标签页点击图标。"
+  },
+  "playerLimitDetailedHelp": {
+    "message": "开启时遵循网页内音量条（如抖音默认 50% 会比满音量低 6 dB）；关闭后将无视非静音网页音量条，让所有网站统一到同一响度（静音始终绝对静音）。"
+  },
+  "modeSectionHelp": {
+    "message": "按内容场景选择听音风格，每种模式都有独立的动态比例、抬升上限与保护速度。"
+  },
+  "modeBalancedDesc": {
+    "message": "日常通用推荐：跨视频稳定对齐，同时保留自然声音层次。"
+  },
+  "modeSpeechDesc": {
+    "message": "人声与口播增强：突出轻声对话与播客，最高支持 +21 dB 抬升。"
+  },
+  "modeNightDesc": {
+    "message": "深夜追剧防惊吓：更紧动态与柔和目标（-18 LUFS），杜绝骤响。"
+  },
+  "modeMusicDesc": {
+    "message": "音乐与现场优先：轻度对齐主响度，完整保留乐曲强弱动态。"
+  },
+  "modeRecommendedTag": {
+    "message": "推荐"
+  },
+  "tuningHeading": {
+    "message": "响度与力度微调"
+  },
+  "tuningHelp": {
+    "message": "自定义目标响度中心，以及压低骤响与抬升轻声的介入程度。"
+  },
+  "advancedTuningHeading": {
+    "message": "高级自定义选项"
+  },
+  "advancedTuningHelp": {
+    "message": "面向进阶用户：自定义极轻录音的最大抬升上限与自定义模式参数。"
+  },
+  "maxLiftLabel": {
+    "message": "轻声最大抬升上限"
+  },
+  "maxLiftHelp": {
+    "message": "限制极轻录音（低于 -37 dB）的最大抬升幅度。调高可更充分拉起超轻视频，调低可减少底噪放大。"
+  },
+  "maxLiftAuto": {
+    "message": "自动（跟随当前模式）"
+  },
+  "maxLiftGentle": {
+    "message": "温和（+12 dB · 底噪最轻）"
+  },
+  "maxLiftBalanced": {
+    "message": "标准（+18 dB）"
+  },
+  "maxLiftHigh": {
+    "message": "高增益（+21 dB · 轻声人声）"
+  },
+  "maxLiftMax": {
+    "message": "极限（+24 dB · 超轻录音）"
+  },
+  "siteRespectLabel": {
+    "message": "网页播放器音量处理"
+  },
+  "siteRespectHelp": {
+    "message": "可单独让指定网站（例如默认 50% 音量的抖音）无视网页音量条，与其他网站统一响度。"
+  },
+  "siteRespectInherit": {
+    "message": "跟随全局设置"
+  },
+  "siteRespectOn": {
+    "message": "尊重播放器音量条"
+  },
+  "siteRespectOff": {
+    "message": "无视音量条（统一响度）"
+  },
+  "siteEditorHeading": {
+    "message": "新增或编辑网站规则"
+  },
+  "siteSavedHeading": {
+    "message": "已保存的网站规则"
+  },
+  "sitePausedHeading": {
+    "message": "已暂停自动平衡的网站"
+  },
+  "sitePausedHelp": {
+    "message": "这些网站曾在弹窗中被暂停自动平衡，可随时在此一键恢复。"
+  },
+  "siteResumeAction": {
+    "message": "恢复"
+  },
+  "siteUnifyTag": {
+    "message": "统一响度"
+  },
+  "siteRespectTag": {
+    "message": "尊重音量条"
+  },
+  "siteMaxBoostTag": {
+    "message": "上限 +$1 dB"
+  },
+  "siteFormHint": {
+    "message": "输入域名（如 douyin.com、bilibili.com），或点击下方已有规则直接修改。"
+  }
 }

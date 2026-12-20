@@ -32,9 +32,11 @@ const PROGRAMME_JUMP_TRIGGER_DB = 6;
 const TRANSITION_PROTECTION_SECONDS = 0.04;
 const CUT_ATTACK_SECONDS = 0.02;
 const CUT_RELEASE_SECONDS = 0.25;
-const LIFT_ATTACK_SECONDS = 0.18;
-const LIFT_RELEASE_SECONDS = 0.12;
-const MAX_GAIN_INCREASE_STEP_DB = 3;
+const LIFT_ATTACK_SECONDS = 0.55;
+const LIFT_RELEASE_SECONDS = 0.18;
+const MAX_SLEW_DB_PER_SEC = 10;
+const COLD_SLEW_DB_PER_SEC = 18;
+const MODULATION_WINDOW_BLOCKS = 15;
 // The worklet sample rate is fixed for its lifetime. Compute invariant
 // coefficients once, leaving only the gain-state decision in the sample loop.
 const TP_TAPS = 24;
@@ -105,12 +107,15 @@ const muteAlpha = 1 - Math.exp(-1 / (sampleRate * 0.008));
 const limiterRelease = 1 - Math.exp(-1 / (sampleRate * 0.08));
 const CUT_ATTACK_ALPHA = 1 - Math.exp(-1 / (sampleRate * CUT_ATTACK_SECONDS));
 const CUT_RELEASE_ALPHA = 1 - Math.exp(-1 / (sampleRate * CUT_RELEASE_SECONDS));
-const LIFT_ATTACK_ALPHA = 1 - Math.exp(-1 / (sampleRate * LIFT_ATTACK_SECONDS));
-const LIFT_RELEASE_ALPHA = 1 - Math.exp(-1 / (sampleRate * LIFT_RELEASE_SECONDS));
+const VOLUME_RECOVERY_ALPHA = 1 - Math.exp(-1 / (sampleRate * 0.10));
+const COLD_LIFT_ATTACK_ALPHA = 1 - Math.exp(-1 / (sampleRate * 0.16));
+const DEFAULT_LIFT_ATTACK_ALPHA = 1 - Math.exp(-1 / (sampleRate * LIFT_ATTACK_SECONDS));
+const DEFAULT_LIFT_RELEASE_ALPHA = 1 - Math.exp(-1 / (sampleRate * LIFT_RELEASE_SECONDS));
 const ONSET_PROTECTION_THRESHOLD = dbToLinear(ONSET_PROTECTION_TRIGGER_DB);
 const PROGRAMME_JUMP_RATIO = dbToLinear(PROGRAMME_JUMP_TRIGGER_DB);
 const TRANSITION_PROTECTION_SAMPLES = Math.round(sampleRate * TRANSITION_PROTECTION_SECONDS);
-const MAX_GAIN_INCREASE_PER_SAMPLE_DB = MAX_GAIN_INCREASE_STEP_DB / FRAME_SAMPLES;
+const DEFAULT_MAX_STEP_DB = MAX_SLEW_DB_PER_SEC / sampleRate;
+const DEFAULT_COLD_STEP_DB = COLD_SLEW_DB_PER_SEC / sampleRate;
 
 const ProgrammePolicy = globalThis.LoudEaseProgrammePolicy;
 if (!ProgrammePolicy) {
@@ -151,6 +156,12 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
     this.programmeState = this.programmeEstimator.snapshot();
     this.volumeCheckpoints = Array.from({ length: VOLUME_CHECKPOINT_FRAMES }, () => ({
       bin: -1, count: 0, sum: 0,
+      blockWeight: 1,
+      burstBlocks: 0,
+      burstReturnBlocks: 0,
+      burstEnergySum: 0,
+      burstWeightSum: 0,
+      burstActive: false,
       acceptedBlocks: 0,
       sourcePeak: 0
     }));
@@ -170,6 +181,8 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
     this.tpHold = this.tpBoundary = this.tpRemaining = 0;
     this.frameSamples = 0;
     this.inputEnergySum = 0;
+    this.rawSourceEnergySum = 0;
+    this.speechBandEnergySum = 0;
     this.inputPeak = 0;
     this.sourceInputPeak = 0;
     this.sourceVolumeGain = 1;
@@ -180,6 +193,19 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
     this.controlFrameSequence = 0;
     this.currentGainDb = 0;
     this.targetGainDb = 0;
+    this.closedLoopTrimDb = 0;
+    this.emergencyUnwind = false;
+    this.foregroundConfidence = 0.5;
+    this.speechRatio = 0.5;
+    this.modulationDb = 0;
+    this.modulationRing = new Float64Array(MODULATION_WINDOW_BLOCKS);
+    this.modulationIndex = 0;
+    this.modulationCount = 0;
+    this.liftAttackAlpha = DEFAULT_LIFT_ATTACK_ALPHA;
+    this.liftReleaseAlpha = DEFAULT_LIFT_RELEASE_ALPHA;
+    this.maxGainStepPerSampleDb = DEFAULT_MAX_STEP_DB;
+    this.coldGainStepPerSampleDb = DEFAULT_COLD_STEP_DB;
+    this.activeChannels = 2;
     this.signalActive = false;
     this.silenceFrames = 0;
     this.cutStrength = this.targetCutStrength = 0;
@@ -217,7 +243,11 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
     this.configured = false;
     this.shelf = this.makeShelf(1681.974450955533, 3.999843853973347);
     this.highpass = this.makeHighpass(38.13547087602444, 0.5003270373238773);
+    this.speechHighpass = this.makeHighpass(135, Math.SQRT1_2);
+    this.speechLowpass = this.makeLowpass(4200, Math.SQRT1_2);
     this.filterState = new Float64Array(16);
+    this.outputFilterState = new Float64Array(16);
+    this.speechFilterState = new Float64Array(8);
     this.port.onmessage = (event) => this.configure(event.data || {});
   }
 
@@ -227,6 +257,14 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
     const alpha = Math.sin(omega) / (2 * q);
     const a0 = 1 + alpha;
     return [((1 + cosine) / 2) / a0, (-(1 + cosine)) / a0, ((1 + cosine) / 2) / a0, (-2 * cosine) / a0, (1 - alpha) / a0];
+  }
+
+  makeLowpass(frequency, q) {
+    const omega = 2 * Math.PI * Math.min(frequency, sampleRate * 0.45) / sampleRate;
+    const cosine = Math.cos(omega);
+    const alpha = Math.sin(omega) / (2 * q);
+    const a0 = 1 + alpha;
+    return [((1 - cosine) / 2) / a0, (1 - cosine) / a0, ((1 - cosine) / 2) / a0, (-2 * cosine) / a0, (1 - alpha) / a0];
   }
 
   makeShelf(frequency, gainDb) {
@@ -253,7 +291,12 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
     this.targetEnabled = settings.enabled === false ? 0 : 1;
     this.targetCutStrength = clamp(Number(settings.cutStrength) || 0, 0, 100);
     this.targetLiftStrength = clamp(Number(settings.liftStrength) || 0, 0, 100);
-    this.programmeParams = createProgrammeParams(settings.targetLoudnessDb);
+    this.programmeParams = createProgrammeParams(settings.targetLoudnessDb, settings.preset, settings.maxLiftDb);
+    this.programmeEstimator.params = { ...this.programmeParams };
+    this.liftAttackAlpha = 1 - Math.exp(-1 / (sampleRate * Math.max(0.05, this.programmeParams.liftAttackSeconds || LIFT_ATTACK_SECONDS)));
+    this.liftReleaseAlpha = 1 - Math.exp(-1 / (sampleRate * Math.max(0.05, this.programmeParams.liftReleaseSeconds || LIFT_RELEASE_SECONDS)));
+    this.maxGainStepPerSampleDb = Math.max(1, this.programmeParams.maxSlewDbPerSec || MAX_SLEW_DB_PER_SEC) / sampleRate;
+    this.coldGainStepPerSampleDb = Math.max(1, this.programmeParams.coldSlewDbPerSec || COLD_SLEW_DB_PER_SEC) / sampleRate;
     this.respectPlayerVolume = settings.respectPlayerVolume !== false;
     this.targetPlayerVolumeCap = clamp(Number(message.playerVolumeCap), 0, 1);
     if (!Number.isFinite(this.targetPlayerVolumeCap)) this.targetPlayerVolumeCap = 1;
@@ -308,6 +351,12 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
   saveVolumeCheckpoint() {
     const checkpoint = this.volumeCheckpoints[this.volumeCheckpointIndex];
     checkpoint.acceptedBlocks = this.programmeEstimator.acceptedBlocks;
+    checkpoint.blockWeight = this.programmeEstimator.blockWeight;
+    checkpoint.burstBlocks = this.programmeEstimator.burstBlocks;
+    checkpoint.burstReturnBlocks = this.programmeEstimator.burstReturnBlocks;
+    checkpoint.burstEnergySum = this.programmeEstimator.burstEnergySum;
+    checkpoint.burstWeightSum = this.programmeEstimator.burstWeightSum;
+    checkpoint.burstActive = this.programmeEstimator.burstActive;
     checkpoint.sourcePeak = this.sourceInputPeak;
     this.volumeCheckpointIndex = (this.volumeCheckpointIndex + 1) % VOLUME_CHECKPOINT_FRAMES;
     this.volumeCheckpointCount = Math.min(VOLUME_CHECKPOINT_FRAMES, this.volumeCheckpointCount + 1);
@@ -329,6 +378,12 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
         this.programmeEstimator.energySums[u.bin] = u.sum;
       }
       this.programmeEstimator.acceptedBlocks = checkpoint.acceptedBlocks;
+      this.programmeEstimator.blockWeight = checkpoint.blockWeight;
+      this.programmeEstimator.burstBlocks = checkpoint.burstBlocks;
+      this.programmeEstimator.burstReturnBlocks = checkpoint.burstReturnBlocks;
+      this.programmeEstimator.burstEnergySum = checkpoint.burstEnergySum;
+      this.programmeEstimator.burstWeightSum = checkpoint.burstWeightSum;
+      this.programmeEstimator.burstActive = checkpoint.burstActive;
       this.programmeEstimator.recompute();
       this.programmeState = this.programmeEstimator.snapshot();
       this.previousInputFramePeak = checkpoint.sourcePeak;
@@ -343,13 +398,16 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
     this.dipFrames = 0;
     this.dipMinDb = Infinity;
     this.frameSamples = 0;
-    this.inputEnergySum = this.inputPeak = this.sourceInputPeak = 0;
+    this.inputEnergySum = this.rawSourceEnergySum = this.speechBandEnergySum = 0;
+    this.inputPeak = this.sourceInputPeak = 0;
     this.outputEnergySum = this.outputPeak = 0;
     // Keep a trusted source-domain onset reference. Recent peaks can themselves
     // be contaminated by late metadata; the checkpoint predates that interval.
     // A genuine source boundary still resets the reference.
     // Only the measurement filters are reset; the audio path is untouched.
     this.filterState.fill(0, 0, this.filterState.length);
+    this.outputFilterState.fill(0, 0, this.outputFilterState.length);
+    this.speechFilterState.fill(0, 0, this.speechFilterState.length);
   }
 
   resetProgramme() {
@@ -360,8 +418,12 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
     this.tp.reset();
     this.tpHold = this.tpBoundary = this.tpRemaining = 0;
     this.filterState.fill(0);
+    this.outputFilterState.fill(0);
+    this.speechFilterState.fill(0);
     this.frameSamples = 0;
     this.inputEnergySum = 0;
+    this.rawSourceEnergySum = 0;
+    this.speechBandEnergySum = 0;
     this.inputPeak = 0;
     this.sourceInputPeak = 0;
     this.outputEnergySum = 0;
@@ -383,6 +445,14 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
     this.programmeStrideFrames = 0;
     this.targetGainDb = 0;
     this.currentGainDb = 0;
+    this.closedLoopTrimDb = 0;
+    this.emergencyUnwind = false;
+    this.foregroundConfidence = 0.5;
+    this.speechRatio = 0.5;
+    this.modulationDb = 0;
+    this.modulationRing.fill(0);
+    this.modulationIndex = 0;
+    this.modulationCount = 0;
     this.limiterGain = 1;
     this.signalActive = false;
     this.silenceFrames = 0;
@@ -405,6 +475,32 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
     this.filterState[offset] = x1; this.filterState[offset + 1] = x2; this.filterState[offset + 2] = y1; this.filterState[offset + 3] = y2;
     this.filterState[highOffset + 1] = this.filterState[highOffset]; this.filterState[highOffset] = y;
     this.filterState[highOffset + 3] = this.filterState[highOffset + 2]; this.filterState[highOffset + 2] = z;
+    return z;
+  }
+
+  weightedOutputSample(sample, channel) {
+    const offset = channel * 8;
+    const state = this.outputFilterState;
+    let x1 = state[offset];
+    let x2 = state[offset + 1];
+    let y1 = state[offset + 2];
+    let y2 = state[offset + 3];
+    const y = this.shelf[0] * sample + this.shelf[1] * x1 + this.shelf[2] * x2 - this.shelf[3] * y1 - this.shelf[4] * y2;
+    x2 = x1; x1 = sample; y2 = y1; y1 = y;
+    const highOffset = offset + 4;
+    const z = this.highpass[0] * y + this.highpass[1] * state[highOffset] + this.highpass[2] * state[highOffset + 1] - this.highpass[3] * state[highOffset + 2] - this.highpass[4] * state[highOffset + 3];
+    state[offset] = x1; state[offset + 1] = x2; state[offset + 2] = y1; state[offset + 3] = y2;
+    state[highOffset + 1] = state[highOffset]; state[highOffset] = y;
+    state[highOffset + 3] = state[highOffset + 2]; state[highOffset + 2] = z;
+    return z;
+  }
+
+  speechBandSample(sample) {
+    const st = this.speechFilterState;
+    const y = this.speechHighpass[0] * sample + this.speechHighpass[1] * st[0] + this.speechHighpass[2] * st[1] - this.speechHighpass[3] * st[2] - this.speechHighpass[4] * st[3];
+    st[1] = st[0]; st[0] = sample; st[3] = st[2]; st[2] = y;
+    const z = this.speechLowpass[0] * y + this.speechLowpass[1] * st[4] + this.speechLowpass[2] * st[5] - this.speechLowpass[3] * st[6] - this.speechLowpass[4] * st[7];
+    st[5] = st[4]; st[4] = y; st[7] = st[6]; st[6] = z;
     return z;
   }
 
@@ -489,8 +585,11 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
   }
 
   finishFrame() {
-    const sourceEnergy = this.inputEnergySum / Math.max(1, this.frameSamples);
-    const outputEnergy = this.outputEnergySum / Math.max(1, this.frameSamples);
+    const sampleCount = Math.max(1, this.frameSamples);
+    const sourceEnergy = this.inputEnergySum / sampleCount;
+    const rawSourceEnergy = this.rawSourceEnergySum / sampleCount;
+    const speechBandEnergy = this.speechBandEnergySum / sampleCount;
+    const outputEnergy = this.outputEnergySum / sampleCount;
     const volumeDb = this.volumeDb();
     const sourcePeak = this.sourceInputPeak;
     this.energyHistory[this.historyIndex] = sourceEnergy;
@@ -504,7 +603,10 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
     const momentarySourceDb = energyToDb(momentarySourceEnergy);
     const fastMeanDb = energyToDb(this.meanLast(this.energyHistory, 5));
     this.updateLiftHold(momentarySourceEnergy, momentarySourceDb, fastMeanDb);
-    const fastSourceDb = Math.max(instantSourceDb, fastMeanDb);
+    // Crest-factor correction keeps isolated micro-spikes on the limiter path
+    // instead of letting a 20 ms impulse drag down the main programme envelope.
+    const crestAllowanceDb = clamp(linearToDb(sourcePeak) - instantSourceDb - 12, 0, 12);
+    const fastSourceDb = Math.max(fastMeanDb, instantSourceDb - crestAllowanceDb);
     const undo = this.volumeCheckpoints[this.volumeCheckpointIndex];
     undo.bin = -1;
     this.signalActive = instantSourceDb > (this.signalActive ? -68 : -62)
@@ -513,17 +615,85 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
     if (this.signalActive) {
       this.silenceFrames = 0;
       this.programmeStrideFrames += 1;
+
+      // Zero-NN foreground activity detector: separates real speech/music/dialogue
+      // from steady broadband noise or sub-bass rumble using 135-4200 Hz band
+      // energy ratio (updated on active foreground frames) + 1.5 s modulation depth.
+      if (!Number.isFinite(this.programmeState.programmeDb)
+        || instantSourceDb >= this.programmeState.programmeDb - 10) {
+        const frameSpeechRatio = clamp(speechBandEnergy / Math.max(1e-12, rawSourceEnergy), 0, 1);
+        this.speechRatio += (frameSpeechRatio - this.speechRatio) * 0.2;
+      }
+      if (this.programmeStrideFrames >= PROGRAMME_BLOCK_STRIDE_FRAMES) {
+        this.modulationRing[this.modulationIndex] = fastMeanDb;
+        this.modulationIndex = (this.modulationIndex + 1) % MODULATION_WINDOW_BLOCKS;
+        this.modulationCount = Math.min(MODULATION_WINDOW_BLOCKS, this.modulationCount + 1);
+        let minDb = Infinity;
+        let maxDb = -Infinity;
+        for (let i = 0; i < this.modulationCount; i += 1) {
+          const v = this.modulationRing[i];
+          if (v < minDb) minDb = v;
+          if (v > maxDb) maxDb = v;
+        }
+        this.modulationDb = this.modulationCount >= 3 ? Math.max(0, maxDb - minDb) : 0;
+      }
+      // Real speech/music has either strong syllabic/musical modulation (>= 3-5 dB)
+      // OR sustained energy concentrated in the 135-4200 Hz vocal/tonal band.
+      // Steady broadband white noise (ratio ~0.17, mod <1.5 dB) and sub-bass
+      // rumble (<120 Hz, ratio <0.15, mod <2 dB) both stay near 0.
+      const modFg = clamp((this.modulationDb - 2.2) / 3.0, 0, 1);
+      const bandFg = clamp((this.speechRatio - 0.34) / 0.22, 0, 1);
+      const targetFg = Math.max(modFg, bandFg);
+      this.foregroundConfidence += (targetFg - this.foregroundConfidence) * 0.22;
+
       if (this.historyCount >= MOMENTARY_FRAMES && this.programmeStrideFrames >= PROGRAMME_BLOCK_STRIDE_FRAMES) {
         this.programmeState = this.programmeEstimator.addBlock(momentarySourceEnergy, undo);
         this.programmeStrideFrames = 0;
       }
+
+      // Slow closed-loop output calibration: aligns long-term K-weighted output
+      // to targetLoudnessDb (in source-normalized space) without fighting the
+      // limiter, noise gate, or user player volume.
+      const rawHeadroomDb = this.baseCeilingDb() - linearToDb(this.inputPeak) - 0.5;
+      const programmeDb = this.programmeState.programmeDb;
+      if (this.enabled > 0.99 && this.wetMix > 0.99 && this.programmeState.acceptedBlocks >= 20
+        && this.historyCount >= MOMENTARY_FRAMES && this.volumeRecoverySamples === 0
+        && Math.abs(this.targetGainDb - this.currentGainDb) < 1.2
+        && Number.isFinite(programmeDb) && !this.programmeState.burstActive) {
+        const maxTrim = Math.max(0, this.programmeParams.closedLoopMaxTrimDb || 2.5);
+        const tau = Math.max(2, this.programmeParams.closedLoopTauSeconds || 6);
+        const trimAlpha = (FRAME_MS / 1000) / tau;
+        if (this.limitedSamples > 0 && this.closedLoopTrimDb > 0) {
+          this.closedLoopTrimDb *= 0.94;
+        } else if (this.limitedSamples === 0
+          && this.foregroundConfidence >= 0.5
+          && momentarySourceDb > programmeDb - 6
+          && (rawHeadroomDb > 2 || this.closedLoopTrimDb > 0)) {
+          const outMomDb = energyToDb(this.meanLast(this.outputEnergyHistory, MOMENTARY_FRAMES)) - volumeDb;
+          const trimError = clamp(this.programmeParams.programmeTargetDb - outMomDb, -6, 6);
+          if (!(trimError > 0 && rawHeadroomDb <= 2)) {
+            const nextTrim = this.closedLoopTrimDb + (trimError * trimAlpha);
+            this.closedLoopTrimDb = clamp(
+              nextTrim,
+              -maxTrim * (this.cutStrength / 100),
+              maxTrim * (this.liftStrength / 100)
+            );
+          }
+        }
+      } else if (this.enabled <= 0.001 || this.wetMix <= 0.001) {
+        this.closedLoopTrimDb = 0;
+      }
+
       const canLift = this.playerVolumeReliable || this.allowUnknownVolumeLift || !this.respectPlayerVolume;
       this.controlInput.enabled = this.enabled > 0.001;
       this.controlInput.signalActive = true;
       this.controlInput.cutStrength = this.cutStrength;
       this.controlInput.liftStrength = this.liftStrength;
-      this.controlInput.programmeDb = this.programmeState.programmeDb;
+      this.controlInput.programmeDb = programmeDb;
       this.controlInput.confidence = this.programmeState.confidence;
+      this.controlInput.acceptedBlocks = this.programmeState.acceptedBlocks;
+      this.controlInput.foregroundConfidence = this.foregroundConfidence;
+      this.controlInput.closedLoopTrimDb = this.closedLoopTrimDb;
       this.controlInput.momentaryDb = momentarySourceDb;
       this.controlInput.liftHoldDb = this.liftHoldDb;
       this.controlInput.liftHoldMarginDb = this.liftHoldMarginDb;
@@ -533,8 +703,12 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
       this.controlInput.canLift = canLift;
       this.lastControl = computeTargetGainDb(this.controlInput, this.programmeParams, this.controlResult);
       this.targetGainDb = this.lastControl.targetGainDb;
+      const protectionThresholdDb = this.programmeParams.programmeTargetDb + this.programmeParams.fastCutMarginDb;
+      this.emergencyUnwind = this.cutStrength > 0.01
+        && (fastSourceDb + this.currentGainDb) > protectionThresholdDb;
       this.signalTickCount += 1;
     } else {
+      this.emergencyUnwind = false;
       this.silenceFrames += 1;
       this.silentTickCount += 1;
       if (this.silenceFrames > SILENCE_HOLD_FRAMES) {
@@ -583,7 +757,13 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
         acceptedProgrammeBlocks: this.programmeState.acceptedBlocks,
         programmeCorrectionDb: this.lastControl?.programmeCorrectionDb || 0,
         dynamicsCorrectionDb: this.lastControl?.dynamicsCorrectionDb || 0,
+        closedLoopTrimDb: this.closedLoopTrimDb,
         fastProtectionDb: this.lastControl?.fastProtectionDb || 0,
+        foregroundConfidence: this.foregroundConfidence,
+        speechRatio: this.speechRatio,
+        modulationDb: this.modulationDb,
+        activeMode: this.programmeParams.mode || 'balanced',
+        stereoLoudnessOffsetDb: this.activeChannels >= 2 ? 3.0103 : 0,
         lastPeak: this.inputPeak,
         liftPeak: this.maxLast(this.inputPeakHistory, MOMENTARY_FRAMES),
         lastOutputDb: energyToDb(outputEnergy),
@@ -598,7 +778,7 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
         targetGainDb: this.targetGainDb,
         targetLiftDb: Math.max(0, this.targetGainDb),
         targetReductionDb: Math.max(0, -this.targetGainDb),
-        effectiveMaxLiftDb: this.programmeParams.maxLiftDb * (this.liftStrength / 100),
+        effectiveMaxLiftDb: this.lastControl?.effectiveMaxLiftDb ?? (this.programmeParams.maxLiftDb * (this.liftStrength / 100)),
         playerVolumeLiftCeilingDb: this.programmeParams.programmeTargetDb + volumeDb,
         effectiveLimiterCeilingDb: this.ceilingDb(),
         adaptiveTransitionCeilingDb: this.adaptiveTransitionCeilingDb,
@@ -632,6 +812,8 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
     this.previousInputFramePeak = this.sourceInputPeak;
     this.frameSamples = 0;
     this.inputEnergySum = 0;
+    this.rawSourceEnergySum = 0;
+    this.speechBandEnergySum = 0;
     this.inputPeak = 0;
     this.sourceInputPeak = 0;
     this.outputEnergySum = 0;
@@ -652,7 +834,11 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
     const output = outputs[0] || [];
     if (!output.length) return true;
     const frames = output[0].length;
+    this.activeChannels = output.length;
     const baseCeiling = this.baseLinear;
+    const invChannels = 1 / output.length;
+    const coldLockActive = this.programmeState.acceptedBlocks < 28 && this.foregroundConfidence >= 0.65;
+    const maxStepDb = coldLockActive ? this.coldGainStepPerSampleDb : this.maxGainStepPerSampleDb;
     for (let frame = 0; frame < frames; frame += 1) {
       this.cutStrength += (this.targetCutStrength - this.cutStrength) * settingAlpha;
       this.liftStrength += (this.targetLiftStrength - this.liftStrength) * settingAlpha;
@@ -660,19 +846,33 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
       this.wetMix += (this.targetWetMix - this.wetMix) * settingAlpha;
       this.muteGain += (this.targetMuteGain - this.muteGain) * muteAlpha;
       let gainAlpha;
-      if (this.targetGainDb < this.currentGainDb && this.targetGainDb < 0) gainAlpha = CUT_ATTACK_ALPHA;
-      else if (this.targetGainDb > this.currentGainDb && this.currentGainDb < 0) gainAlpha = CUT_RELEASE_ALPHA;
-      else if (this.targetGainDb > this.currentGainDb) gainAlpha = LIFT_ATTACK_ALPHA;
-      else gainAlpha = LIFT_RELEASE_ALPHA;
+      if (this.targetGainDb < this.currentGainDb
+        && (this.targetGainDb < 0 || this.emergencyUnwind || this.transitionProtectionSamples > 0)) {
+        gainAlpha = CUT_ATTACK_ALPHA;
+      } else if (this.targetGainDb > this.currentGainDb && this.currentGainDb < 0) {
+        gainAlpha = CUT_RELEASE_ALPHA;
+      } else if (this.targetGainDb > this.currentGainDb) {
+        gainAlpha = coldLockActive
+          ? Math.max(this.liftAttackAlpha, COLD_LIFT_ATTACK_ALPHA)
+          : this.liftAttackAlpha;
+      } else {
+        gainAlpha = this.liftReleaseAlpha;
+      }
+      let frameMaxStepDb = maxStepDb;
       if (this.volumeRecoverySamples > 0) {
-        if (this.targetGainDb > this.currentGainDb) gainAlpha = LIFT_RELEASE_ALPHA;
+        const baselineDb = this.lastControl?.programmeBaselineGainDb ?? 0;
+        if (this.targetGainDb > this.currentGainDb && this.currentGainDb < baselineDb - 0.5) {
+          gainAlpha = VOLUME_RECOVERY_ALPHA;
+          frameMaxStepDb = Math.max(maxStepDb, 80 / sampleRate);
+        }
         this.volumeRecoverySamples -= 1;
       }
       const gainDelta = (this.targetGainDb - this.currentGainDb) * gainAlpha;
-      this.currentGainDb += Math.min(gainDelta, MAX_GAIN_INCREASE_PER_SAMPLE_DB);
+      this.currentGainDb += Math.min(gainDelta, frameMaxStepDb);
       const levelGain = dbToLinear(this.currentGainDb) * this.enabled + (1 - this.enabled);
       let futurePeak = 0;
       let rawInputPeak = 0;
+      let monoSource = 0;
       for (let channel = 0; channel < output.length; channel += 1) {
         const source = input[channel] || input[0];
         const sample = source ? source[frame] || 0 : 0;
@@ -680,12 +880,16 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
         this.delay[channel][this.delayIndex] = sample * levelGain;
         futurePeak = Math.max(futurePeak, Math.abs(sample * levelGain));
         const sourceSample = sample * this.sourceVolumeGain;
+        monoSource += sourceSample * invChannels;
         rawInputPeak = Math.max(rawInputPeak, Math.abs(sourceSample));
         const weighted = this.weightedSample(sourceSample, Math.min(channel, 1));
-        this.inputEnergySum += weighted * weighted / output.length;
+        this.inputEnergySum += weighted * weighted * invChannels;
         this.inputPeak = Math.max(this.inputPeak, Math.abs(sample));
         this.sourceInputPeak = Math.max(this.sourceInputPeak, Math.abs(sourceSample));
       }
+      this.rawSourceEnergySum += monoSource * monoSource;
+      const speechSample = this.speechBandSample(monoSource);
+      this.speechBandEnergySum += speechSample * speechSample;
       // Sustained lifted crests are handled by the ordinary limiter. Only a
       // source-level jump may renew the temporary transition ceiling; otherwise
       // normal high-crest programmes keep the short protection alive forever.
@@ -762,7 +966,8 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
             : wet * this.wetMix + (dry * this.muteGain) * (1 - this.wetMix);
         }
         output[channel][frame] = sample;
-        this.outputEnergySum += sample * sample / output.length;
+        const weightedOut = this.weightedOutputSample(sample, Math.min(channel, 1));
+        this.outputEnergySum += weightedOut * weightedOut * invChannels;
         this.outputPeak = Math.max(this.outputPeak, Math.abs(sample));
       }
       this.delayIndex = readIndex;

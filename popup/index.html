@@ -39,6 +39,7 @@
       <div class="statusInfo">
         <div class="statusLine">
           <span id="statusLabel" class="statusBadge" data-i18n="statusChecking">Checking</span>
+          <span id="playerVolumeChip" class="volumeBadge" hidden></span>
           <h2 id="stateTitle" data-i18n="statusConnecting">Connecting</h2>
         </div>
         <p id="stateSub" data-i18n="statusReadingTab">Reading the active tab</p>
@@ -49,6 +50,13 @@
         </div>
       </div>
       <div class="effectReadout"><strong id="effectValue" class="effectValue">--</strong><span id="effectCaption">dB</span></div>
+    </section>
+
+    <section id="modeBar" class="modeBar" role="radiogroup" data-i18n-aria-label="modeHeading" aria-label="Listening mode">
+      <button class="modePill" type="button" role="radio" aria-checked="true" data-mode="balanced" data-i18n="modeBalanced">Balanced</button>
+      <button class="modePill" type="button" role="radio" aria-checked="false" data-mode="speech" data-i18n="modeSpeech">Speech</button>
+      <button class="modePill" type="button" role="radio" aria-checked="false" data-mode="night" data-i18n="modeNight">Night</button>
+      <button class="modePill" type="button" role="radio" aria-checked="false" data-mode="music" data-i18n="modeMusic">Music</button>
     </section>
 
     <section class="strengthPanel" data-i18n-aria-label="strengthControlsLabel" aria-label="Strength controls">

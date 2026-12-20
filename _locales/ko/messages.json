@@ -344,69 +344,340 @@
   "actionTitlePaused": {
     "message": "LoudEase — 일시 중지"
   },
-  "generalTab": { "message": "일반" },
-  "sitesTab": { "message": "사이트 규칙" },
-  "diagnosticsTab": { "message": "지원 및 진단" },
-  "captureGestureTitle": { "message": "대부분의 사이트에서 자동" },
-  "captureGestureHelp": { "message": "LoudEase는 재생 중인 동영상과 오디오를 클릭 없이 자동으로 조절합니다. Chrome이 보호하는 오디오(교차 출처, DRM, 페이지 자체 Web Audio)는 해당 탭에서 LoudEase를 한 번 열면 전체 탭 캡처로 전환됩니다. 가벼운 로컬 관찰기는 페이지 미디어 상태만 사용하며 탐색·오디오 데이터는 개발자에게 전송되지 않습니다." },
-  "generalHelp": { "message": "확장 프로그램의 기본 모양과 동작을 설정합니다." },
-  "appearanceHeading": { "message": "모양" },
-  "languageLabel": { "message": "언어" },
-  "languageHelp": { "message": "팝업과 설정 페이지에 사용됩니다." },
-  "appearanceLabel": { "message": "테마" },
-  "appearanceHelp": { "message": "시스템을 따르거나 밝게 또는 어둡게를 선택합니다." },
-  "themeSystem": { "message": "시스템" },
-  "themeLight": { "message": "밝게" },
-  "themeDark": { "message": "어둡게" },
-  "switchToDarkTheme": { "message": "어두운 테마로 전환" },
-  "switchToLightTheme": { "message": "밝은 테마로 전환" },
-  "defaultBalanceHeading": { "message": "모든 사이트의 기본 밸런스" },
-  "enabledHelp": { "message": "탭이 연결되면 음량 균형을 유지합니다." },
-  "playerLimitShort": { "message": "플레이어 음량 존중" },
-  "resetHelp": { "message": "전역 변경과 모든 사이트 규칙을 삭제합니다." },
-  "resetAction": { "message": "재설정" },
-  "siteRulesHelp": { "message": "호스트 이름별로 전역 기본값을 재정의합니다." },
-  "globalDefaultsHelp": { "message": "연결된 모든 사이트에 적용되며 사이트 규칙으로 개별 재정의할 수 있습니다." },
-  "supportReportHelp": { "message": "문제 보고용 개인정보 보호 지원 보고서를 만듭니다." },
-  "openIssue": { "message": "문제 신고" },
-  "tabLabel": { "message": "탭" },
-  "reportPrivacyLabel": { "message": "보고서 개인정보 범위" },
-  "voluntaryReportLabel": { "message": "자발적 보고" },
-  "helpImproveHeading": { "message": "LoudEase 개선에 참여" },
-  "voluntaryReportHelp": { "message": "자동으로 전송되는 내용은 없습니다. 로컬 보고서를 확인한 뒤 GitHub 제출 여부를 선택하세요." },
-  "noAudioShared": { "message": "오디오 없음" },
-  "noUrlsShared": { "message": "URL 또는 사이트 이름 없음" },
-  "noAccountDataShared": { "message": "계정 식별자 없음" },
-  "shareListeningFeedback": { "message": "청취 피드백 공유" },
-  "shareReport": { "message": "보고서 복사 후 GitHub 열기" },
-  "previewReport": { "message": "포함된 데이터 미리보기" },
-  "technicalDiagnostics": { "message": "기술 진단" },
-  "technicalDiagnosticsHelp": { "message": "문제 해결을 위한 실시간 연결 정보입니다." },
-  "reportCopiedOpenIssue": { "message": "보고서가 복사되었습니다. GitHub 양식에 붙여 넣으세요." },
-  "feedbackOpened": { "message": "청취 피드백 양식을 열었습니다." },
-  "targetLoudnessLabel": { "message": "목표 음량" },
-  "targetLoudnessHelp": { "message": "균형 조정 후 기준 음량을 설정합니다. 높을수록 강합니다." },
-  "siteTargetLoudnessHelp": { "message": "이 사이트의 기준 음량을 따로 설정합니다." },
-  "targetModeGentle": { "message": "부드럽게" },
-  "targetModeBalanced": { "message": "균형" },
-  "targetModeStrong": { "message": "강하게" },
-  "liftBlockedVolumeConflict": { "message": "여러 플레이어의 음량이 달라 조용한 소리 증폭이 일시 중지되었습니다." },
-  "liftBlockedVolumeUnknown": { "message": "신뢰할 수 있는 플레이어 음량을 기다리는 동안 조용한 소리는 증폭되지 않습니다." },
-  "supportLoudEase": { "message": "LoudEase 응원하기" },
-  "supportLoudEaseHeading": { "message": "LoudEase가 도움이 되나요?" },
-  "supportLoudEaseHelp": { "message": "솔직한 스토어 리뷰나 GitHub Star는 다른 사용자가 프로젝트를 찾는 데 도움이 됩니다. 보상이나 긍정적 평가를 요구하지 않습니다." },
-  "rateStore": { "message": "Chrome 웹 스토어에서 리뷰" },
-  "starGitHub": { "message": "GitHub에서 Star" },
-  "storeReviewOpened": { "message": "Chrome 웹 스토어 리뷰를 열었습니다." },
-  "githubOpened": { "message": "GitHub 프로젝트를 열었습니다." },
-  "appStoreName": { "message": "LoudEase: 자동 볼륨 노멀라이저" },
-  "autoSiteLabel": { "message": "이 사이트 볼륨을 자동으로 조절합니다(클릭 불필요)." },
-  "statusAutoReady": { "message": "자동 모드가 켜져 있습니다" },
-  "welcomeTitle": { "message": "LoudEase 준비 완료" },
-  "welcomeLead": { "message": "설정할 것이 없습니다. 동영상이나 음악을 재생하면 LoudEase가 갑작스러운 큰 광고 소리와 작은 대사를 자동으로 맞춥니다." },
-  "welcomeStep1": { "message": "동영상이나 음악 페이지를 열고 재생하세요." },
-  "welcomeStep2": { "message": "도구 모음 아이콘에 ON이 보이면 이 탭을 조절 중입니다." },
-  "welcomeStep3": { "message": "퍼즐 아이콘 메뉴에서 LoudEase를 고정하면 아이콘이 항상 표시됩니다." },
-  "welcomeNote": { "message": "오디오는 기기에서만 처리됩니다. 자동으로 연결되지 않는 사이트는 해당 탭에서 LoudEase를 한 번 열어 전체 탭 캡처를 사용하세요." },
-  "noticeFullTabCapture": { "message": "이 사이트의 오디오는 자동으로 연결할 수 없어 전체 탭 캡처를 사용 중입니다." }
+  "generalTab": {
+    "message": "일반"
+  },
+  "sitesTab": {
+    "message": "사이트 규칙"
+  },
+  "diagnosticsTab": {
+    "message": "지원 및 진단"
+  },
+  "captureGestureTitle": {
+    "message": "대부분의 사이트에서 자동"
+  },
+  "captureGestureHelp": {
+    "message": "LoudEase는 재생 중인 동영상과 오디오를 클릭 없이 자동으로 조절합니다. Chrome이 보호하는 오디오(교차 출처, DRM, 페이지 자체 Web Audio)는 해당 탭에서 LoudEase를 한 번 열면 전체 탭 캡처로 전환됩니다. 가벼운 로컬 관찰기는 페이지 미디어 상태만 사용하며 탐색·오디오 데이터는 개발자에게 전송되지 않습니다."
+  },
+  "generalHelp": {
+    "message": "확장 프로그램의 기본 모양과 동작을 설정합니다."
+  },
+  "appearanceHeading": {
+    "message": "모양"
+  },
+  "languageLabel": {
+    "message": "언어"
+  },
+  "languageHelp": {
+    "message": "팝업과 설정 페이지에 사용됩니다."
+  },
+  "appearanceLabel": {
+    "message": "테마"
+  },
+  "appearanceHelp": {
+    "message": "시스템을 따르거나 밝게 또는 어둡게를 선택합니다."
+  },
+  "themeSystem": {
+    "message": "시스템"
+  },
+  "themeLight": {
+    "message": "밝게"
+  },
+  "themeDark": {
+    "message": "어둡게"
+  },
+  "switchToDarkTheme": {
+    "message": "어두운 테마로 전환"
+  },
+  "switchToLightTheme": {
+    "message": "밝은 테마로 전환"
+  },
+  "defaultBalanceHeading": {
+    "message": "모든 사이트의 기본 밸런스"
+  },
+  "enabledHelp": {
+    "message": "탭이 연결되면 음량 균형을 유지합니다."
+  },
+  "playerLimitShort": {
+    "message": "플레이어 음량 존중"
+  },
+  "resetHelp": {
+    "message": "전역 변경과 모든 사이트 규칙을 삭제합니다."
+  },
+  "resetAction": {
+    "message": "재설정"
+  },
+  "siteRulesHelp": {
+    "message": "호스트 이름별로 전역 기본값을 재정의합니다."
+  },
+  "globalDefaultsHelp": {
+    "message": "연결된 모든 사이트에 적용되며 사이트 규칙으로 개별 재정의할 수 있습니다."
+  },
+  "supportReportHelp": {
+    "message": "문제 보고용 개인정보 보호 지원 보고서를 만듭니다."
+  },
+  "openIssue": {
+    "message": "문제 신고"
+  },
+  "tabLabel": {
+    "message": "탭"
+  },
+  "reportPrivacyLabel": {
+    "message": "보고서 개인정보 범위"
+  },
+  "voluntaryReportLabel": {
+    "message": "자발적 보고"
+  },
+  "helpImproveHeading": {
+    "message": "LoudEase 개선에 참여"
+  },
+  "voluntaryReportHelp": {
+    "message": "자동으로 전송되는 내용은 없습니다. 로컬 보고서를 확인한 뒤 GitHub 제출 여부를 선택하세요."
+  },
+  "noAudioShared": {
+    "message": "오디오 없음"
+  },
+  "noUrlsShared": {
+    "message": "URL 또는 사이트 이름 없음"
+  },
+  "noAccountDataShared": {
+    "message": "계정 식별자 없음"
+  },
+  "shareListeningFeedback": {
+    "message": "청취 피드백 공유"
+  },
+  "shareReport": {
+    "message": "보고서 복사 후 GitHub 열기"
+  },
+  "previewReport": {
+    "message": "포함된 데이터 미리보기"
+  },
+  "technicalDiagnostics": {
+    "message": "기술 진단"
+  },
+  "technicalDiagnosticsHelp": {
+    "message": "문제 해결을 위한 실시간 연결 정보입니다."
+  },
+  "reportCopiedOpenIssue": {
+    "message": "보고서가 복사되었습니다. GitHub 양식에 붙여 넣으세요."
+  },
+  "feedbackOpened": {
+    "message": "청취 피드백 양식을 열었습니다."
+  },
+  "targetLoudnessLabel": {
+    "message": "목표 음량"
+  },
+  "targetLoudnessHelp": {
+    "message": "균형 조정 후 기준 음량을 설정합니다. 높을수록 강합니다."
+  },
+  "siteTargetLoudnessHelp": {
+    "message": "이 사이트의 기준 음량을 따로 설정합니다."
+  },
+  "targetModeGentle": {
+    "message": "부드럽게"
+  },
+  "targetModeBalanced": {
+    "message": "균형"
+  },
+  "targetModeStrong": {
+    "message": "강하게"
+  },
+  "liftBlockedVolumeConflict": {
+    "message": "여러 플레이어의 음량이 달라 조용한 소리 증폭이 일시 중지되었습니다."
+  },
+  "liftBlockedVolumeUnknown": {
+    "message": "신뢰할 수 있는 플레이어 음량을 기다리는 동안 조용한 소리는 증폭되지 않습니다."
+  },
+  "supportLoudEase": {
+    "message": "LoudEase 응원하기"
+  },
+  "supportLoudEaseHeading": {
+    "message": "LoudEase가 도움이 되나요?"
+  },
+  "supportLoudEaseHelp": {
+    "message": "솔직한 스토어 리뷰나 GitHub Star는 다른 사용자가 프로젝트를 찾는 데 도움이 됩니다. 보상이나 긍정적 평가를 요구하지 않습니다."
+  },
+  "rateStore": {
+    "message": "Chrome 웹 스토어에서 리뷰"
+  },
+  "starGitHub": {
+    "message": "GitHub에서 Star"
+  },
+  "storeReviewOpened": {
+    "message": "Chrome 웹 스토어 리뷰를 열었습니다."
+  },
+  "githubOpened": {
+    "message": "GitHub 프로젝트를 열었습니다."
+  },
+  "appStoreName": {
+    "message": "LoudEase: 자동 볼륨 노멀라이저"
+  },
+  "autoSiteLabel": {
+    "message": "이 사이트 볼륨을 자동으로 조절합니다(클릭 불필요)."
+  },
+  "statusAutoReady": {
+    "message": "자동 모드가 켜져 있습니다"
+  },
+  "welcomeTitle": {
+    "message": "LoudEase 준비 완료"
+  },
+  "welcomeLead": {
+    "message": "설정할 것이 없습니다. 동영상이나 음악을 재생하면 LoudEase가 갑작스러운 큰 광고 소리와 작은 대사를 자동으로 맞춥니다."
+  },
+  "welcomeStep1": {
+    "message": "동영상이나 음악 페이지를 열고 재생하세요."
+  },
+  "welcomeStep2": {
+    "message": "도구 모음 아이콘에 ON이 보이면 이 탭을 조절 중입니다."
+  },
+  "welcomeStep3": {
+    "message": "퍼즐 아이콘 메뉴에서 LoudEase를 고정하면 아이콘이 항상 표시됩니다."
+  },
+  "welcomeNote": {
+    "message": "오디오는 기기에서만 처리됩니다. 자동으로 연결되지 않는 사이트는 해당 탭에서 LoudEase를 한 번 열어 전체 탭 캡처를 사용하세요."
+  },
+  "noticeFullTabCapture": {
+    "message": "이 사이트의 오디오는 자동으로 연결할 수 없어 전체 탭 캡처를 사용 중입니다."
+  },
+  "modeHeading": {
+    "message": "청취 모드"
+  },
+  "modeBalanced": {
+    "message": "균형"
+  },
+  "modeSpeech": {
+    "message": "음성"
+  },
+  "modeNight": {
+    "message": "야간"
+  },
+  "modeMusic": {
+    "message": "음악"
+  },
+  "modeCustom": {
+    "message": "사용자 지정"
+  },
+  "modeGlobalHelp": {
+    "message": "모든 사이트에 적용할 기본 DSP 프로필을 선택합니다."
+  },
+  "modeSiteHelp": {
+    "message": "이 사이트에 적용할 DSP 프로필을 선택합니다."
+  },
+  "playerVolumeBadge": {
+    "message": "플레이어 % ( dB)"
+  },
+  "autoActiveNoteTitle": {
+    "message": "일반 웹페이지 자동 작동"
+  },
+  "autoActiveNoteHelp": {
+    "message": "일반 웹 오디오는 자동으로 균형을 맞춥니다. 보호된 페이지에서는 팝업을 열어 탭 캡처를 사용할 수 있습니다."
+  },
+  "playbackHeading": {
+    "message": "재생 및 볼륨 보호"
+  },
+  "playbackHelp": {
+    "message": "브라우저 전체에서 LoudEase가 동작하는 기본 방식을 설정합니다."
+  },
+  "autoModeGlobalLabel": {
+    "message": "일반 사이트 자동 밸런싱"
+  },
+  "autoModeGlobalHelp": {
+    "message": "아이콘을 누르지 않아도 YouTube, 팟캐스트 등 일반 HTML5 미디어를 자동으로 균일화합니다."
+  },
+  "playerLimitDetailedHelp": {
+    "message": "켜면 각 사이트의 플레이어 볼륨을 따릅니다(예: 50%는 6 dB 낮게 유지). 끄면 음소거를 제외한 볼륨 슬라이더를 무시하고 모든 사이트를 동일한 음량으로 맞춥니다."
+  },
+  "modeSectionHelp": {
+    "message": "콘텐츠에 맞는 청취 모드를 선택하세요. 각 모드는 다이내믹스, 증폭 상한, 보호 속도를 다르게 조정합니다."
+  },
+  "modeBalancedDesc": {
+    "message": "일상 시청 추천: 영상 간 음량을 부드럽게 맞추면서 자연스러운 다이내믹스를 유지합니다."
+  },
+  "modeSpeechDesc": {
+    "message": "음성·팟캐스트 최적화: 작은 목소리를 최대 +21 dB까지 선명하게 끌어올립니다."
+  },
+  "modeNightDesc": {
+    "message": "심야 시청용: 부드러운 목표(-18 LUFS)와 강한 급격한 소리 억제로 편안하게 감상합니다."
+  },
+  "modeMusicDesc": {
+    "message": "음악·라이브 최적화: 악곡의 강약 표현을 살리면서 완만하게 균형을 맞춥니다."
+  },
+  "modeRecommendedTag": {
+    "message": "추천"
+  },
+  "tuningHeading": {
+    "message": "음량 및 세부 조정"
+  },
+  "tuningHelp": {
+    "message": "목표 음량 기준과 큰 소리 억제·작은 소리 증폭 강도를 조절합니다."
+  },
+  "advancedTuningHeading": {
+    "message": "고급 사용자 설정"
+  },
+  "advancedTuningHelp": {
+    "message": "아주 작은 녹음의 최대 증폭 상한 등 세부 옵션을 조정합니다."
+  },
+  "maxLiftLabel": {
+    "message": "작은 소리 최대 증폭 상한"
+  },
+  "maxLiftHelp": {
+    "message": "매우 작은 오디오(-37 dB 이하)의 최대 증폭량을 제한합니다. 높일수록 아주 작은 영상이 잘 들리고, 낮출수록 배경 잡음을 줄입니다."
+  },
+  "maxLiftAuto": {
+    "message": "자동 (모드 따름)"
+  },
+  "maxLiftGentle": {
+    "message": "부드럽게 (+12 dB · 최소 잡음)"
+  },
+  "maxLiftBalanced": {
+    "message": "표준 (+18 dB)"
+  },
+  "maxLiftHigh": {
+    "message": "높음 (+21 dB · 작은 음성)"
+  },
+  "maxLiftMax": {
+    "message": "최대 (+24 dB · 극저음량 녹음)"
+  },
+  "siteRespectLabel": {
+    "message": "플레이어 볼륨 처리"
+  },
+  "siteRespectHelp": {
+    "message": "이 사이트의 볼륨 슬라이더를 따를지, 무시하고 음량을 통일할지 선택합니다."
+  },
+  "siteRespectInherit": {
+    "message": "전역 설정 따름"
+  },
+  "siteRespectOn": {
+    "message": "플레이어 볼륨 존중"
+  },
+  "siteRespectOff": {
+    "message": "슬라이더 무시 (음량 통일)"
+  },
+  "siteEditorHeading": {
+    "message": "사이트 규칙 추가 또는 편집"
+  },
+  "siteSavedHeading": {
+    "message": "저장된 사이트 규칙"
+  },
+  "sitePausedHeading": {
+    "message": "자동 밸런싱 일시 중지된 사이트"
+  },
+  "sitePausedHelp": {
+    "message": "팝업에서 일시 중지한 사이트입니다. 언제든 다시 켤 수 있습니다."
+  },
+  "siteResumeAction": {
+    "message": "다시 켜기"
+  },
+  "siteUnifyTag": {
+    "message": "음량 통일"
+  },
+  "siteRespectTag": {
+    "message": "볼륨 존중"
+  },
+  "siteMaxBoostTag": {
+    "message": "최대 +$1 dB"
+  },
+  "siteFormHint": {
+    "message": "youtube.com 같은 도메인을 입력하거나 아래 규칙을 클릭해 편집하세요."
+  }
 }

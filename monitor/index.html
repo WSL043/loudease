@@ -14,108 +14,326 @@
           <img class="brandLogo logoLight" src="../assets/logo-ai-a-light.png" alt="">
           <img class="brandLogo logoDark" src="../assets/logo-ai-a-dark.png" alt="">
         </span>
-        <div>
+        <div class="brandMeta">
           <strong>LoudEase</strong>
-          <span id="version">v--</span>
+          <span id="version" class="versionBadge">v--</span>
         </div>
       </div>
       <div class="topActions">
-        <span id="settingsHealth" class="saveState" role="status" aria-live="polite" data-i18n="waitingForSettings">Waiting for settings</span>
+        <span id="settingsHealth" class="saveState" data-state="idle" role="status" aria-live="polite" data-i18n="waitingForSettings">Waiting for settings</span>
         <button id="refreshNow" class="quietButton" type="button" data-i18n="refresh">Refresh</button>
       </div>
     </header>
 
     <div class="workspace">
       <nav class="sideNav" data-i18n-aria-label="settingsHeading" aria-label="Settings">
-        <button class="navButton isActive" type="button" data-view="general" data-i18n="generalTab">General</button>
-        <button class="navButton" type="button" data-view="sites" data-i18n="sitesTab">Site rules</button>
-        <button class="navButton" type="button" data-view="diagnostics" data-i18n="diagnosticsTab">Support &amp; diagnostics</button>
+        <div class="navList">
+          <button class="navButton isActive" type="button" data-view="general">
+            <svg class="navIcon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 6h12M4 10h12M4 14h12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="7" cy="6" r="2" fill="var(--surface)" stroke="currentColor" stroke-width="1.7"/><circle cx="13" cy="10" r="2" fill="var(--surface)" stroke="currentColor" stroke-width="1.7"/><circle cx="9" cy="14" r="2" fill="var(--surface)" stroke="currentColor" stroke-width="1.7"/></svg>
+            <span data-i18n="generalTab">General</span>
+          </button>
+          <button class="navButton" type="button" data-view="sites">
+            <svg class="navIcon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 10h13M10 3c2 2.1 2.8 4.4 2.8 7s-.8 4.9-2.8 7c-2-2.1-2.8-4.4-2.8-7s.8-4.9 2.8-7Z" stroke="currentColor" stroke-width="1.5"/></svg>
+            <span data-i18n="sitesTab">Site rules</span>
+          </button>
+          <button class="navButton" type="button" data-view="diagnostics">
+            <svg class="navIcon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 10.5h3l2-5 3.2 9 2.1-4h3.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span data-i18n="diagnosticsTab">Support &amp; diagnostics</span>
+          </button>
+        </div>
+
         <div class="captureNote">
-          <strong data-i18n="captureGestureTitle">New tabs need one click</strong>
-          <span data-i18n="captureGestureHelp">Chrome requires you to open the extension once before a new tab can be balanced.</span>
+          <strong data-i18n="autoActiveNoteTitle">Automatic on ordinary sites</strong>
+          <span data-i18n="autoActiveNoteHelp">LoudEase balances ordinary web audio automatically. Open the popup on protected or WebAudio-only tabs to use full-tab capture.</span>
         </div>
       </nav>
 
       <div class="content">
-        <section id="generalView" class="view isActive" data-view-panel="general">
-          <header class="viewHeader">
-            <div><h1 data-i18n="settingsHeading">Settings</h1><p data-i18n="generalHelp">Choose how the extension looks and behaves by default.</p></div>
+        <section id="generalView" class="viewStack isActive" data-view-panel="general">
+          <header class="pageIntro">
+            <h1 data-i18n="settingsHeading">Settings</h1>
+            <p data-i18n="generalHelp">Choose how the extension looks and behaves by default.</p>
           </header>
 
-          <div class="settingGroup">
-            <h2 class="sectionLabel" data-i18n="appearanceHeading">Appearance</h2>
-            <label class="settingRow" for="languageSelect">
-              <span><strong data-i18n="languageLabel">Language</strong><small data-i18n="languageHelp">Used in the popup and settings page.</small></span>
-              <select id="languageSelect"></select>
-            </label>
-            <label class="settingRow" for="themeSelect">
-              <span><strong data-i18n="appearanceLabel">Theme</strong><small data-i18n="appearanceHelp">Follow the system or choose light or dark.</small></span>
-              <select id="themeSelect"></select>
-            </label>
-          </div>
+          <section class="card">
+            <div class="cardHeader">
+              <h2 data-i18n="playbackHeading">Playback &amp; protection</h2>
+              <p data-i18n="playbackHelp">Core switches for how LoudEase runs across your browser.</p>
+            </div>
+            <div class="cardRows">
+              <label class="toggleRow" for="globalEnabled">
+                <span class="rowCopy">
+                  <strong data-i18n="enabledLabel">Enable balancing</strong>
+                  <small data-i18n="enabledHelp">Keep balancing enabled when a tab is connected.</small>
+                </span>
+                <span class="switch">
+                  <input id="globalEnabled" type="checkbox">
+                  <span class="switchTrack" aria-hidden="true"></span>
+                </span>
+              </label>
 
-          <div class="settingGroup">
-            <div class="groupHeading"><h2 data-i18n="defaultBalanceHeading">Default balance for all sites</h2><p data-i18n="globalDefaultsHelp">Applies to every connected site unless a site rule overrides it.</p></div>
-            <label class="toggleRow">
-              <span><strong data-i18n="enabledLabel">Enable balancing</strong><small data-i18n="enabledHelp">Keep balancing enabled when a tab is connected.</small></span>
-              <input id="globalEnabled" type="checkbox">
-            </label>
-            <label class="toggleRow">
-              <span><strong data-i18n="playerLimitShort">Respect player volume</strong><small data-i18n="playerLimitStatement">Quiet-sound lift will not exceed the player's current volume.</small></span>
-              <input id="globalRespect" type="checkbox">
-            </label>
-            <label class="rangeRow target" for="globalTarget">
-              <span><strong data-i18n="targetLoudnessLabel">Target loudness</strong><small data-i18n="targetLoudnessHelp">Sets the calibrated centre after balancing. Higher is stronger.</small></span>
-              <output id="globalTargetValue" for="globalTarget">Balanced · -19 dB</output>
-              <input id="globalTarget" type="range" min="-22" max="-16" step="1" value="-19">
-            </label>
-            <label class="rangeRow" for="globalCut">
-              <span><strong data-i18n="reduceLoudLabel">Reduce loud sounds</strong><small data-i18n="reduceLoudHelp">Controls peak reduction</small></span>
-              <output id="globalCutValue" for="globalCut">100</output>
-              <input id="globalCut" type="range" min="0" max="100" step="1" value="100">
-            </label>
-            <label class="rangeRow lift" for="globalLift">
-              <span><strong data-i18n="liftQuietLabel">Lift quiet sounds</strong><small data-i18n="liftQuietHelp">Controls quiet-detail lift</small></span>
-              <output id="globalLiftValue" for="globalLift">100</output>
-              <input id="globalLift" type="range" min="0" max="100" step="1" value="100">
-            </label>
-          </div>
+              <label class="toggleRow" for="globalAutoMode">
+                <span class="rowCopy">
+                  <strong data-i18n="autoModeGlobalLabel">Auto-balance ordinary sites</strong>
+                  <small data-i18n="autoModeGlobalHelp">Automatically normalize YouTube, Bilibili, Douyin, podcasts, and other HTML5 media without clicking the icon.</small>
+                </span>
+                <span class="switch">
+                  <input id="globalAutoMode" type="checkbox">
+                  <span class="switchTrack" aria-hidden="true"></span>
+                </span>
+              </label>
 
-          <div class="dangerZone">
-            <div><strong data-i18n="resetAllSettings">Reset all settings</strong><span data-i18n="resetHelp">Remove global changes and every site rule.</span></div>
-            <button id="resetSettings" class="dangerButton" type="button" data-i18n="resetAction">Reset</button>
-          </div>
+              <label class="toggleRow" for="globalRespect">
+                <span class="rowCopy">
+                  <strong data-i18n="playerLimitShort">Respect player volume</strong>
+                  <small data-i18n="playerLimitDetailedHelp">Follows each site's volume slider (e.g. a 50% player stays 6 dB softer). Turn off to ignore non-zero player sliders and unify every site to one loudness; mute always stays silent.</small>
+                </span>
+                <span class="switch">
+                  <input id="globalRespect" type="checkbox">
+                  <span class="switchTrack" aria-hidden="true"></span>
+                </span>
+              </label>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="cardHeader cardHeaderInline">
+              <div>
+                <h2 data-i18n="modeHeading">Listening mode</h2>
+                <p data-i18n="modeSectionHelp">Pick the listening style that fits your content. Each mode tunes dynamics, boost ceiling, and protection speed.</p>
+              </div>
+              <span id="globalModeCustomBadge" class="pillTag isAccent" data-i18n="modeCustom" hidden>Custom</span>
+            </div>
+            <div id="globalModeGrid" class="modeGrid" role="radiogroup" data-i18n-aria-label="modeHeading" aria-label="Listening mode">
+              <button class="modeCard" type="button" role="radio" aria-checked="true" data-mode="balanced">
+                <div class="modeCardTop">
+                  <strong data-i18n="modeBalanced">Balanced</strong>
+                  <span class="pillTag isSuccess" data-i18n="modeRecommendedTag">Recommended</span>
+                </div>
+                <p data-i18n="modeBalancedDesc">Smooth cross-video alignment with natural dynamics for everyday viewing.</p>
+                <span class="modeSpecs">-16 LUFS · +18 dB</span>
+              </button>
+
+              <button class="modeCard" type="button" role="radio" aria-checked="false" data-mode="speech">
+                <div class="modeCardTop">
+                  <strong data-i18n="modeSpeech">Speech</strong>
+                </div>
+                <p data-i18n="modeSpeechDesc">Brings quiet voices and podcasts forward with up to +21 dB boost.</p>
+                <span class="modeSpecs">-15 LUFS · +21 dB</span>
+              </button>
+
+              <button class="modeCard" type="button" role="radio" aria-checked="false" data-mode="night">
+                <div class="modeCardTop">
+                  <strong data-i18n="modeNight">Night</strong>
+                </div>
+                <p data-i18n="modeNightDesc">Tighter loudness control and softer target (-18 LUFS) for late-night viewing.</p>
+                <span class="modeSpecs">-18 LUFS · +18 dB</span>
+              </button>
+
+              <button class="modeCard" type="button" role="radio" aria-checked="false" data-mode="music">
+                <div class="modeCardTop">
+                  <strong data-i18n="modeMusic">Music</strong>
+                </div>
+                <p data-i18n="modeMusicDesc">Gentle leveling that preserves musical and orchestral dynamic range.</p>
+                <span class="modeSpecs">-16 LUFS · +12 dB</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="cardHeader">
+              <h2 data-i18n="tuningHeading">Loudness &amp; fine tuning</h2>
+              <p data-i18n="tuningHelp">Adjust the calibrated target loudness and how strongly loud peaks or quiet passages are shaped.</p>
+            </div>
+            <div class="cardRows">
+              <label class="rangeRow target" for="globalTarget">
+                <span class="rowCopy">
+                  <strong data-i18n="targetLoudnessLabel">Target loudness</strong>
+                  <small data-i18n="targetLoudnessHelp">Sets the calibrated centre after balancing. Higher is stronger.</small>
+                </span>
+                <div class="rangeControl">
+                  <output id="globalTargetValue" for="globalTarget">Balanced · -16 LUFS</output>
+                  <input id="globalTarget" type="range" min="-22" max="-16" step="1" value="-19">
+                  <div class="rangeMarks" aria-hidden="true"><span>-19 LUFS</span><span>-16 LUFS</span><span>-13 LUFS</span></div>
+                </div>
+              </label>
+
+              <label class="rangeRow" for="globalCut">
+                <span class="rowCopy">
+                  <strong data-i18n="reduceLoudLabel">Reduce loud sounds</strong>
+                  <small data-i18n="reduceLoudHelp">Controls peak reduction</small>
+                </span>
+                <div class="rangeControl">
+                  <output id="globalCutValue" for="globalCut">100</output>
+                  <input id="globalCut" type="range" min="0" max="100" step="1" value="100">
+                </div>
+              </label>
+
+              <label class="rangeRow lift" for="globalLift">
+                <span class="rowCopy">
+                  <strong data-i18n="liftQuietLabel">Lift quiet sounds</strong>
+                  <small data-i18n="liftQuietHelp">Controls quiet-detail lift</small>
+                </span>
+                <div class="rangeControl">
+                  <output id="globalLiftValue" for="globalLift">100</output>
+                  <input id="globalLift" type="range" min="0" max="100" step="1" value="100">
+                </div>
+              </label>
+            </div>
+          </section>
+
+          <details id="advancedCard" class="card collapsibleCard">
+            <summary class="collapsibleSummary">
+              <span class="rowCopy">
+                <strong data-i18n="advancedTuningHeading">Advanced customization</strong>
+                <small data-i18n="advancedTuningHelp">Fine-grained controls for quiet-recording boost ceiling and custom profiles.</small>
+              </span>
+              <svg class="chevronIcon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5.5 7.5 10 12l4.5-4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </summary>
+            <div class="cardRows collapsibleBody">
+              <label class="settingRow" for="globalMaxLift">
+                <span class="rowCopy">
+                  <strong data-i18n="maxLiftLabel">Maximum quiet boost</strong>
+                  <small data-i18n="maxLiftHelp">Limits how much very quiet recordings (below -37 dB) can be boosted. Higher values lift whisper-quiet videos further; lower values keep background noise quieter.</small>
+                </span>
+                <select id="globalMaxLift"></select>
+              </label>
+
+              <label class="settingRow" for="globalMode">
+                <span class="rowCopy">
+                  <strong data-i18n="modeHeading">Listening mode</strong>
+                  <small data-i18n="modeGlobalHelp">Choose the default DSP profile for all sites.</small>
+                </span>
+                <select id="globalMode"></select>
+              </label>
+            </div>
+          </details>
+
+          <section class="card">
+            <div class="cardHeader">
+              <h2 data-i18n="appearanceHeading">Appearance</h2>
+            </div>
+            <div class="prefGrid">
+              <label class="prefField" for="languageSelect">
+                <strong data-i18n="languageLabel">Language</strong>
+                <small data-i18n="languageHelp">Used in the popup and settings page.</small>
+                <select id="languageSelect"></select>
+              </label>
+              <label class="prefField" for="themeSelect">
+                <strong data-i18n="appearanceLabel">Theme</strong>
+                <small data-i18n="appearanceHelp">Follow the system or choose light or dark.</small>
+                <select id="themeSelect"></select>
+              </label>
+            </div>
+            <div class="dangerZone">
+              <div class="rowCopy">
+                <strong data-i18n="resetAllSettings">Reset all settings</strong>
+                <small data-i18n="resetHelp">Remove global changes and every site rule.</small>
+              </div>
+              <button id="resetSettings" class="dangerButton" type="button" data-i18n="resetAction">Reset</button>
+            </div>
+          </section>
         </section>
 
-        <section id="sitesView" class="view" data-view-panel="sites" hidden>
-          <header class="viewHeader"><div><h1 data-i18n="sitesTab">Site rules</h1><p data-i18n="siteRulesHelp">Override the default strength for a hostname.</p></div></header>
-          <form id="siteForm" class="siteEditor">
-            <label class="field"><span data-i18n="siteLabel">Site</span><input id="siteKey" type="text" inputmode="url" autocomplete="off" placeholder="example.com"></label>
-            <label class="rangeRow target" for="siteTarget">
-              <span><strong data-i18n="targetLoudnessLabel">Target loudness</strong><small data-i18n="siteTargetLoudnessHelp">Overrides the calibrated centre for this site.</small></span>
-              <output id="siteTargetValue" for="siteTarget">Balanced · -19 dB</output>
-              <input id="siteTarget" type="range" min="-22" max="-16" step="1" value="-19">
-            </label>
-            <label class="rangeRow" for="siteCut">
-              <span><strong data-i18n="reduceLoudLabel">Reduce loud sounds</strong><small data-i18n="reduceLoudHelp">Controls peak reduction</small></span>
-              <output id="siteCutValue" for="siteCut">100</output>
-              <input id="siteCut" type="range" min="0" max="100" step="1" value="100">
-            </label>
-            <label class="rangeRow lift" for="siteLift">
-              <span><strong data-i18n="liftQuietLabel">Lift quiet sounds</strong><small data-i18n="liftQuietHelp">Controls quiet-detail lift</small></span>
-              <output id="siteLiftValue" for="siteLift">100</output>
-              <input id="siteLift" type="range" min="0" max="100" step="1" value="100">
-            </label>
-            <div class="formActions"><button id="saveSite" class="primaryButton" type="submit" data-i18n="saveSite">Save site</button><button id="deleteSite" class="quietButton" type="button" data-i18n="deleteSite">Delete site</button></div>
+        <section id="sitesView" class="viewStack" data-view-panel="sites" hidden>
+          <header class="pageIntro">
+            <h1 data-i18n="sitesTab">Site rules</h1>
+            <p data-i18n="siteRulesHelp">Override the default strength for a hostname.</p>
+          </header>
+
+          <form id="siteForm" class="card siteEditor">
+            <div class="cardHeader">
+              <h2 data-i18n="siteEditorHeading">Add or edit a site rule</h2>
+              <p data-i18n="siteFormHint">Enter a domain like youtube.com or douyin.com, or click a saved rule below to edit.</p>
+            </div>
+
+            <div class="siteFormGrid">
+              <label class="prefField" for="siteKey">
+                <strong data-i18n="siteLabel">Site</strong>
+                <input id="siteKey" type="text" inputmode="url" autocomplete="off" placeholder="youtube.com, bilibili.com, douyin.com">
+              </label>
+              <label class="prefField" for="siteMode">
+                <strong data-i18n="modeHeading">Listening mode</strong>
+                <select id="siteMode"></select>
+              </label>
+              <label class="prefField" for="siteRespect">
+                <strong data-i18n="siteRespectLabel">Player volume handling</strong>
+                <small data-i18n="siteRespectHelp">Choose whether this site follows its own volume slider or ignores it for uniform loudness.</small>
+                <select id="siteRespect"></select>
+              </label>
+              <label class="prefField" for="siteMaxLift">
+                <strong data-i18n="maxLiftLabel">Maximum quiet boost</strong>
+                <small data-i18n="maxLiftHelp">Limits how much very quiet recordings (below -37 dB) can be boosted.</small>
+                <select id="siteMaxLift"></select>
+              </label>
+            </div>
+
+            <div class="cardRows">
+              <label class="rangeRow target" for="siteTarget">
+                <span class="rowCopy">
+                  <strong data-i18n="targetLoudnessLabel">Target loudness</strong>
+                  <small data-i18n="siteTargetLoudnessHelp">Overrides the calibrated centre for this site.</small>
+                </span>
+                <div class="rangeControl">
+                  <output id="siteTargetValue" for="siteTarget">Balanced · -16 LUFS</output>
+                  <input id="siteTarget" type="range" min="-22" max="-16" step="1" value="-19">
+                  <div class="rangeMarks" aria-hidden="true"><span>-19 LUFS</span><span>-16 LUFS</span><span>-13 LUFS</span></div>
+                </div>
+              </label>
+              <label class="rangeRow" for="siteCut">
+                <span class="rowCopy">
+                  <strong data-i18n="reduceLoudLabel">Reduce loud sounds</strong>
+                  <small data-i18n="reduceLoudHelp">Controls peak reduction</small>
+                </span>
+                <div class="rangeControl">
+                  <output id="siteCutValue" for="siteCut">100</output>
+                  <input id="siteCut" type="range" min="0" max="100" step="1" value="100">
+                </div>
+              </label>
+              <label class="rangeRow lift" for="siteLift">
+                <span class="rowCopy">
+                  <strong data-i18n="liftQuietLabel">Lift quiet sounds</strong>
+                  <small data-i18n="liftQuietHelp">Controls quiet-detail lift</small>
+                </span>
+                <div class="rangeControl">
+                  <output id="siteLiftValue" for="siteLift">100</output>
+                  <input id="siteLift" type="range" min="0" max="100" step="1" value="100">
+                </div>
+              </label>
+            </div>
+
+            <div class="formActions">
+              <button id="deleteSite" class="quietButton" type="button" data-i18n="deleteSite">Delete site</button>
+              <button id="saveSite" class="primaryButton" type="submit" data-i18n="saveSite">Save site</button>
+            </div>
           </form>
-          <div id="siteList" class="siteList" data-i18n-aria-label="siteDefaultsLabel" aria-label="Site rules"></div>
+
+          <section class="card">
+            <div class="cardHeader">
+              <h2 data-i18n="siteSavedHeading">Saved site rules</h2>
+            </div>
+            <div id="siteList" class="siteList" data-i18n-aria-label="siteDefaultsLabel" aria-label="Site rules"></div>
+          </section>
+
+          <section id="pausedSitesCard" class="card" hidden>
+            <div class="cardHeader">
+              <h2 data-i18n="sitePausedHeading">Paused sites (auto-balance off)</h2>
+              <p data-i18n="sitePausedHelp">These sites were paused from the popup. Re-enable them here anytime.</p>
+            </div>
+            <div id="pausedSitesList" class="siteList"></div>
+          </section>
         </section>
 
-        <section id="diagnosticsView" class="view" data-view-panel="diagnostics" hidden>
-          <header class="viewHeader">
-            <div><h1 data-i18n="diagnosticsTab">Support &amp; diagnostics</h1><p data-i18n="supportReportHelp">Create a privacy-safe report for bug reports and support.</p><span id="health" class="inlineStatus" data-i18n="waitingForData">Waiting for data</span></div>
+        <section id="diagnosticsView" class="viewStack" data-view-panel="diagnostics" hidden>
+          <header class="pageIntro pageIntroRow">
+            <div>
+              <h1 data-i18n="diagnosticsTab">Support &amp; diagnostics</h1>
+              <p data-i18n="supportReportHelp">Create a privacy-safe report for bug reports and support.</p>
+            </div>
+            <span id="health" class="pillTag" data-i18n="waitingForData">Waiting for data</span>
           </header>
-          <section class="reportPanel" aria-labelledby="reportHeading">
+
+          <section class="card reportPanel" aria-labelledby="reportHeading">
             <div class="reportCopy">
               <span class="kicker" data-i18n="voluntaryReportLabel">Voluntary report</span>
               <h2 id="reportHeading" data-i18n="helpImproveHeading">Help improve LoudEase</h2>
@@ -137,12 +355,34 @@
               <pre id="reportJson"></pre>
             </details>
           </section>
-          <section class="summary" data-i18n-aria-label="summaryLabel" aria-label="Summary"><div><span data-i18n="activeTabsLabel">Active tabs</span><strong id="tabCount">--</strong></div><div><span data-i18n="connectedSourcesLabel">Connected sources</span><strong id="sourceCount">--</strong></div><div><span data-i18n="lastUpdatedLabel">Last updated</span><strong id="updatedAt">--</strong></div></section>
-          <details class="technicalDetails">
-            <summary><span><strong data-i18n="technicalDiagnostics">Technical diagnostics</strong><small data-i18n="technicalDiagnosticsHelp">Live connection details for troubleshooting.</small></span></summary>
+
+          <section class="card summary" data-i18n-aria-label="summaryLabel" aria-label="Summary">
+            <div><span data-i18n="activeTabsLabel">Active tabs</span><strong id="tabCount">--</strong></div>
+            <div><span data-i18n="connectedSourcesLabel">Connected sources</span><strong id="sourceCount">--</strong></div>
+            <div><span data-i18n="lastUpdatedLabel">Last updated</span><strong id="updatedAt">--</strong></div>
+          </section>
+
+          <details class="card collapsibleCard technicalDetails">
+            <summary class="collapsibleSummary">
+              <span class="rowCopy">
+                <strong data-i18n="technicalDiagnostics">Technical diagnostics</strong>
+                <small data-i18n="technicalDiagnosticsHelp">Live connection details for troubleshooting.</small>
+              </span>
+              <svg class="chevronIcon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5.5 7.5 10 12l4.5-4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </summary>
             <div class="technicalBody">
               <!-- WVB_DEV_DIAGNOSTICS_START -->
-              <label class="toggleRow developerToggle"><span><strong data-i18n="localDiagnosticsLabel">Send to local diagnostics receiver</strong><small data-i18n="localDiagnosticsHelp">Requires tools/diagnostics_receiver.py to be running on 127.0.0.1. Off by default.</small><small id="localDiagnosticsState" class="receiverState" role="status" aria-live="polite">Receiver not connected</small></span><input id="localDiagnostics" type="checkbox"></label>
+              <label class="toggleRow developerToggle" for="localDiagnostics">
+                <span class="rowCopy">
+                  <strong data-i18n="localDiagnosticsLabel">Send to local diagnostics receiver</strong>
+                  <small data-i18n="localDiagnosticsHelp">Requires tools/diagnostics_receiver.py to be running on 127.0.0.1. Off by default.</small>
+                  <small id="localDiagnosticsState" class="receiverState" role="status" aria-live="polite">Receiver not connected</small>
+                </span>
+                <span class="switch">
+                  <input id="localDiagnostics" type="checkbox">
+                  <span class="switchTrack" aria-hidden="true"></span>
+                </span>
+              </label>
               <!-- WVB_DEV_DIAGNOSTICS_END -->
               <section class="diagnosticSection"><header><h2 data-i18n="pageStatusHeading">Page status</h2></header><div id="tabs" class="tabs"></div></section>
               <section class="diagnosticSection"><header><h2 data-i18n="recentEventsHeading">Recent events</h2><span data-i18n="backgroundLogLabel">Background log</span></header><div id="events" class="events"></div></section>
@@ -155,6 +395,7 @@
   </main>
   <script src="../shared/ui-preferences.js"></script>
   <script src="../shared/i18n.js"></script>
+  <script src="../shared/core.js"></script>
   <script src="index.js"></script>
 </body>
 </html>

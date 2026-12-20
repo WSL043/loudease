@@ -204,7 +204,7 @@ class CaptureSession {
     this.targetGainDb = 0;
     this.targetLiftDb = 0;
     this.targetReductionDb = 0;
-    this.programmeParams = createProgrammeParams(this.settings.targetLoudnessDb);
+    this.programmeParams = createProgrammeParams(this.settings.targetLoudnessDb, this.settings.preset);
     this.effectiveMaxLiftDb = this.programmeParams.maxLiftDb;
     this.playerVolumeLiftCeilingDb = this.programmeParams.programmeTargetDb;
     this.effectiveLimiterCeilingDb = LIMITER_CEILING_DB;
@@ -530,6 +530,7 @@ class CaptureSession {
       liftStrength: this.settings.liftStrength,
       programmeDb: this.programmeState.programmeDb,
       confidence: this.programmeState.confidence,
+      acceptedBlocks: this.programmeState.acceptedBlocks,
       momentaryDb,
       fastDb,
       peakDb: linearToDb(peak),
@@ -939,7 +940,8 @@ class CaptureSession {
 
   applySettings(nextSettings = this.settings, options = {}) {
     this.settings = normalizeSettings(nextSettings);
-    this.programmeParams = createProgrammeParams(this.settings.targetLoudnessDb);
+    this.programmeParams = createProgrammeParams(this.settings.targetLoudnessDb, this.settings.preset);
+    this.programmeEstimator.params = { ...this.programmeParams };
     this.configureLeveler();
     this.configureLimiter();
     this.applyPlayerVolume();
@@ -972,7 +974,7 @@ class CaptureSession {
       lastSignalAgeMs: this.lastSignalAt ? Date.now() - this.lastSignalAt : null,
       averageLiftDb: this.currentLiftDb,
       averageReductionDb: this.currentReductionDb + this.currentLimiterReductionDb,
-      averageInputDb: this.lastInputDb,
+      averageInputDb: this.momentaryInputDb ?? this.lastInputDb,
       momentaryInputDb: this.momentaryInputDb,
       shortTermInputDb: this.shortTermInputDb,
       controlInputDb: this.controlInputDb,
@@ -986,7 +988,7 @@ class CaptureSession {
       fastProtectionDb: this.fastProtectionDb,
       averageInputPeak: this.lastPeak,
       liftPeak: this.liftPeak,
-      averageOutputDb: this.lastOutputDb,
+      averageOutputDb: this.outputMomentaryDb ?? this.lastOutputDb,
       outputMomentaryDb: this.outputMomentaryDb,
       outputShortTermDb: this.outputShortTermDb,
       outputControlDb: this.outputControlDb,
