@@ -2,6 +2,14 @@
 
 All notable public changes to LoudEase are recorded here.
 
+## 0.9.5 - 2026-12-20
+
+- DSP: added a bounded 24-tap-per-phase 4x Kaiser inter-sample peak detector reusing the existing 5 ms look-ahead delay ring with exact L1 block pruning (24/24 strict inter-sample fixtures, 27/27 three-rate stress cases, and 30/30 active-limiter control checks pass with zero full-scale overshoots and zero added latency).
+- DSP & audio continuity: hard player mute and reliable zero volume now hold strictly at zero regardless of `respectPlayerVolume`; disabled processing and zero cut/lift strength now pass audio through a same-delay dry/wet bypass without `-3 dBFS` clamping; muted/zero-volume helper iframes no longer mutate cross-frame `programmeKey` or trigger spurious programme resets.
+- Reliability: automatic mode now re-checks eligibility right before `createMediaElementSource()`, coordinates bypass before tab capture starts (restoring on capture failure), and offscreen capture recovers cleanly if the leveler worklet errors or stalls.
+- Performance: hoisted worklet smoothing constants, cached linear ceilings, replaced per-frame histogram copies with single-bin undo journaling, bounded `content/bridge.js` DOM mutation scans to one shared 1,800-node budget per batch, cached Douyin container programme-ID lookups, made offscreen `status()` read-only, deduplicated identical worklet configuration messages, and deferred fallback audio-node creation.
+- CI & tests: fixed the capture-harness auto-engine injection race, fixed `test:slider` and `test:silent` wrappers so both execute real headless Chrome runs, and promoted strict true-peak, control, automatic-mode, and silent-sink checks into CI.
+
 ## 0.9.4 - 2026-12-14
 
 - Automatic mode: 5.1 surround media is now explicitly downmixed to stereo (`speakers` interpretation) before entering the leveler worklet, so the centre (dialogue) channel is no longer dropped.
