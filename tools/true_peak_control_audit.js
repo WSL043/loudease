@@ -83,7 +83,7 @@ function main() {
   fs.mkdirSync(path.join(root, 'tmp'), { recursive: true });
   fs.writeFileSync(path.join(root, 'tmp/true-peak-control-audit.json'), `${JSON.stringify(report, null, 2)}\n`);
   if (report.error || report.results.length !== 3 * scenarios.length
-    || report.results.some((v) => v.candidate.failed)) process.exitCode = 1;
+    || report.results.some((v) => v.production.failed || v.candidate.failed)) process.exitCode = 1;
 }
 
 if (require.main === module) main();

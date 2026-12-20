@@ -39,6 +39,27 @@ function detectorTests() {
       Math.min(1, ceiling / Math.max(expected, 1e-12)), 'bounded pruning changes required gain');
   }
   for (const sampleRate of [44100, 48000, 96000]) {
+    const src = fs.readFileSync(path.join(root, 'offscreen/leveler-worklet.js'), 'utf8');
+    const all = src.replace('if (bound <= ceiling) return peak;', '');
+    assert.notEqual(src, all);
+    const pair = [src, all].map(code => new (loadProcessor(sampleRate, code))());
+    for (const p of pair) configure(p);
+    for (let n = 0; n < 80; ++n) {
+      const left = Float32Array.from({ length: 128 }, (_, i) =>
+        (n % 7 ? 0.02 : 1.2) * Math.sin(2.13 * (128 * n + i)));
+      const right = Float32Array.from(left, (v, i) => n % 11 ? v * -0.5 : (i % 2 ? 1 : -1));
+      const out = pair.map(p => {
+        const y = [new Float32Array(128), new Float32Array(128)];
+        p.process([[left, right]], [y]);
+        return y;
+      });
+      assert.deepEqual(out[0], out[1]);
+    }
+    for (const p of pair) {
+      p.configure({ type: 'configure', settings: { respectPlayerVolume: false },
+        playerVolumeReliable: true, playerVolumeCap: 0 });
+      assert.equal(samplePeak(render(p, 1024, () => 1)), 0);
+    }
     const processor = new (loadCandidate(sampleRate))();
     configure(processor, { cutStrength: 0, liftStrength: 0 });
     const impulse = render(processor, 1024, (i) => i === 0 ? 0.001 : 0);
@@ -190,7 +211,8 @@ function main() {
   fs.mkdirSync(path.dirname(reportPath), { recursive: true });
   fs.writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`);
   console.log(`Report: ${reportPath}`);
-  if (report.stress.some((rate) => rate.candidate.some((fixture) => fixture.fullScaleExceeded || fixture.sampleCeilingExceeded))) process.exitCode = 1;
+  if (report.stress.some(rate => [...rate.baseline, ...rate.candidate]
+    .some(v => v.fullScaleExceeded || v.sampleCeilingExceeded))) process.exitCode = 1;
 }
 
 if (require.main === module) main();

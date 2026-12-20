@@ -18,13 +18,11 @@ jobs:
           node-version: 22
       - name: Static and DSP checks
         run: npm test
-      - name: Experimental true-peak audit (known limitation)
-        id: true_peak
-        continue-on-error: true
-        run: npm run audit:true-peak
-      - name: Surface unresolved true-peak results
-        if: steps.true_peak.outcome == 'failure'
-        run: Write-Output '::warning title=Unresolved true-peak audit::The strict inter-sample audit failed. This non-blocking research step does not establish true-peak safety. Review its output and docs/DSP_EVALUATION.md.'
+      - name: Strict true-peak and active-limiter control audits
+        run: |
+          npm run audit:true-peak
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run audit:true-peak-controls
       - name: Automatic mode integration
         env:
           WVB_E2E_HEADLESS: '1'

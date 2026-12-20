@@ -127,12 +127,33 @@
     return (hash >>> 0).toString(16).padStart(8, '0');
   }
 
+  let programmeCache = new WeakMap();
+  let programmeObserver = null;
+
+  function clearProgrammeCache() {
+    programmeObserver?.disconnect();
+    programmeCache = new WeakMap();
+  }
+
   function visibleProgrammeId(media) {
     // Feed navigation can reuse both the page URL and an opaque media source.
     // Read only links in this player's own container, never neighbouring cards.
     if (!/^(www\.)?douyin\.com$/i.test(location.hostname)) return '';
     const container = media?.closest?.('.basePlayerContainer');
     if (!container) return programmeIds.get(media) || '';
+    const now = Date.now();
+    if (typeof MutationObserver === 'function') {
+      programmeObserver ??= new MutationObserver(clearProgrammeCache);
+      if (programmeObserver.takeRecords().length) clearProgrammeCache();
+      const hit = programmeCache.get(container);
+      if (hit && hit.page === stableFingerprint(location.href) && now >= hit.at && now - hit.at < 1000) {
+        if (hit.id) programmeIds.set(media, hit.id);
+        return programmeIds.get(media) || '';
+      }
+      if (!hit) programmeObserver.observe(container, {
+        subtree: true, childList: true, attributeFilter: ['href']
+      });
+    }
     const walker = document.createTreeWalker(container, NodeFilter.SHOW_ELEMENT);
     const ids = new Set();
     let node, visited = 0;
@@ -148,7 +169,9 @@
       } catch (_) {}
     }
     // Incomplete or conflicting DOM evidence must not invent a new programme.
-    if (!node && ids.size === 1) programmeIds.set(media, `douyin:${[...ids][0]}`);
+    const id = !node && ids.size === 1 ? 'douyin:' + ids.values().next().value : '';
+    if (programmeObserver) programmeCache.set(container, { at: now, page: stableFingerprint(location.href), id });
+    if (id) programmeIds.set(media, id);
     return programmeIds.get(media) || '';
   }
 
@@ -301,11 +324,13 @@
       return;
     }
 
+    if (budget.seen?.has(root)) return;
     const visit = (element) => {
       if (!element || budget.count >= MAX_SCAN_NODES || mediaListeners.size >= MAX_MEDIA_ITEMS) {
         return false;
       }
       budget.count += 1;
+      budget.seen?.add(element);
       if (element.localName === 'video' || element.localName === 'audio') {
         bindMedia(element);
       }
@@ -319,7 +344,11 @@
     if (root.nodeType === Node.ELEMENT_NODE && !visit(root)) {
       return;
     }
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT);
+    const walker = budget.seen
+      ? document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT, {
+        acceptNode: n => budget.seen.has(n) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
+      })
+      : document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT);
     let element = walker.nextNode();
     while (element) {
       if (!visit(element)) {
@@ -423,13 +452,12 @@
     }
   }
 
-  function nodeMayAffectMedia(node) {
-    return Boolean(node?.nodeType === Node.ELEMENT_NODE && (
-      node.localName === 'video'
-      || node.localName === 'audio'
-      || node.shadowRoot
-      || node.querySelector?.('video,audio')
-    ));
+  function bindLateMedia(event) {
+    const media = event.target;
+    if ((media?.localName !== 'audio' && media?.localName !== 'video') || mediaListeners.has(media)) return;
+    pruneMediaListeners();
+    bindMedia(media);
+    if (mediaListeners.has(media)) scheduleStatus();
   }
 
   function startObserver() {
@@ -437,29 +465,28 @@
       return;
     }
     observer = new MutationObserver((records) => {
-      let touchesMedia = false;
-      for (const record of records) {
+      const before = mediaListeners.size;
+      pruneMediaListeners();
+      const kept = mediaListeners.size;
+      const budget = { count: 0, seen: new WeakSet() };
+      batch: for (const record of records) {
         for (const node of record.addedNodes) {
-          if (node?.nodeType === Node.ELEMENT_NODE) {
-            const before = mediaListeners.size;
-            discoverMedia(node, { count: 0 });
-            touchesMedia ||= mediaListeners.size !== before || nodeMayAffectMedia(node);
+          if (budget.count >= MAX_SCAN_NODES || mediaListeners.size >= MAX_MEDIA_ITEMS) break batch;
+          if (node?.nodeType === Node.ELEMENT_NODE && node.isConnected !== false) {
+            discoverMedia(node, budget);
           }
         }
-        for (const node of record.removedNodes) {
-          touchesMedia ||= nodeMayAffectMedia(node);
-        }
       }
-      if (touchesMedia) {
-        pruneMediaListeners();
-        scheduleStatus();
-      }
+      if (kept !== before || kept !== mediaListeners.size) scheduleStatus();
     });
     observeRoot(document.documentElement);
     fullRescanMedia();
   }
 
   function cleanup() {
+    document.removeEventListener('playing', bindLateMedia, true);
+    document.removeEventListener('volumechange', bindLateMedia, true);
+    clearProgrammeCache();
     window.clearTimeout(mutationTimer);
     observer?.disconnect();
     for (const [media, eventNames] of mediaListeners.entries()) {
@@ -518,6 +545,8 @@
   chrome.runtime?.onMessage?.addListener(runtimeMessageListener);
 
   window.addEventListener('pagehide', cleanup, { once: true });
+  document.addEventListener('playing', bindLateMedia, true);
+  document.addEventListener('volumechange', bindLateMedia, true);
   document.addEventListener('visibilitychange', reportStatus);
 
   if (document.documentElement) {

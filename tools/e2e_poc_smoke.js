@@ -541,7 +541,7 @@ async function evaluateValue(cdp, expression, options = {}) {
   return result.result?.value || null;
 }
 
-async function configureExtensionForCaptureE2e(browserCdp, debugPort, extensionId, { silentSink = false, disableAutoMode = true } = {}) {
+async function configureSilentSinkInExtensionPage(browserCdp, debugPort, extensionId, { silentSink = true, disableAutoMode = true } = {}) {
   const pageUrl = `chrome-extension://${extensionId}/e2e/harness.html?capture-config=1`;
   const created = await browserCdp.command('Target.createTarget', { url: pageUrl, forTab: true });
   const page = await connectTarget(debugPort, (target) => (
@@ -942,7 +942,7 @@ async function main() {
     log(`loaded extension id ${extensionId}`);
     const disableAutoMode = process.env.WVB_E2E_WITH_AUTO !== '1';
     if (silentSink || disableAutoMode) {
-      await configureExtensionForCaptureE2e(browserCdp, debugPort, extensionId, { silentSink, disableAutoMode });
+      await configureSilentSinkInExtensionPage(browserCdp, debugPort, extensionId, { silentSink, disableAutoMode });
     }
 
     const createdTab = await browserCdp.command('Target.createTarget', { url: pageUrl, forTab: true });

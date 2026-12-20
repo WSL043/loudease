@@ -78,12 +78,33 @@
 
   const programmeIds = new WeakMap();
 
+  let programmeCache = new WeakMap();
+  let programmeObserver = null;
+
+  function clearProgrammeCache() {
+    programmeObserver?.disconnect();
+    programmeCache = new WeakMap();
+  }
+
   // Douyin feed swipes reuse both the page URL and an opaque media source, so
   // read the id from links inside this player's own container only.
   function visibleProgrammeId(media) {
     if (!/^(www\.)?douyin\.com$/i.test(location.hostname)) return '';
     const container = media.closest?.('.basePlayerContainer');
     if (!container) return programmeIds.get(media) || '';
+    const now = Date.now();
+    if (typeof MutationObserver === 'function') {
+      programmeObserver ??= new MutationObserver(clearProgrammeCache);
+      if (programmeObserver.takeRecords().length) clearProgrammeCache();
+      const hit = programmeCache.get(container);
+      if (hit && hit.page === fingerprint(location.href) && now >= hit.at && now - hit.at < 1000) {
+        if (hit.id) programmeIds.set(media, hit.id);
+        return programmeIds.get(media) || '';
+      }
+      if (!hit) programmeObserver.observe(container, {
+        subtree: true, childList: true, attributeFilter: ['href']
+      });
+    }
     const walker = document.createTreeWalker(container, NodeFilter.SHOW_ELEMENT);
     const ids = new Set();
     let node;
@@ -98,7 +119,9 @@
           && link.pathname.startsWith('/search/') && /^\d{15,22}$/.test(id)) ids.add(id);
       } catch (_) {}
     }
-    if (!node && ids.size === 1) programmeIds.set(media, `douyin:${[...ids][0]}`);
+    const id = !node && ids.size === 1 ? 'douyin:' + ids.values().next().value : '';
+    if (programmeObserver) programmeCache.set(container, { at: now, page: fingerprint(location.href), id });
+    if (id) programmeIds.set(media, id);
     return programmeIds.get(media) || '';
   }
 
@@ -177,7 +200,7 @@
       playerVolumeReliable: true,
       playerMuted: Boolean(media.muted),
       allowUnknownVolumeLift: false,
-      programmeKey: programmeKey(media)
+      programmeKey: isAudible(media) ? programmeKey(media) : ''
     };
   }
 

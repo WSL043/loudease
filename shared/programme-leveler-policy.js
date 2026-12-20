@@ -87,7 +87,7 @@
       this.relativeThresholdDb = null;
     }
 
-    addBlock(energy) {
+    addBlock(energy, undo = null) {
       const safeEnergy = Math.max(0, finite(energy, 0));
       const blockDb = energyToDb(safeEnergy);
       if (blockDb < this.params.absoluteGateDb) {
@@ -95,6 +95,11 @@
       }
       const rawIndex = Math.floor((blockDb - this.params.histogramMinDb) / this.params.histogramBinDb);
       const index = clamp(rawIndex, 0, this.binCount - 1);
+      if (undo) {
+        undo.bin = index;
+        undo.count = this.counts[index];
+        undo.sum = this.energySums[index];
+      }
       this.counts[index] += 1;
       this.energySums[index] += safeEnergy;
       this.acceptedBlocks += 1;

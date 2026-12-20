@@ -165,6 +165,8 @@ class CaptureSession {
     this.startupGateOpen = false;
     this.levelerConfigSequence = 0;
     this.levelerConfiguredSequence = 0;
+    this.lastLevelerPayload = '';
+    this.levelerFresh = false;
     this.inputAnalyser = null;
     this.weightedAnalyser = null;
     this.outputAnalyser = null;
@@ -276,29 +278,31 @@ class CaptureSession {
       this.setState('audio-context-created');
 
       this.source = this.context.createMediaStreamSource(this.stream);
-      this.outputGain = this.context.createGain();
-      this.outputGain.gain.value = 1;
-      this.kShelf = this.context.createBiquadFilter();
-      this.kShelf.type = 'highshelf';
-      this.kShelf.frequency.value = K_WEIGHTING_PARAMS.shelfFrequencyHz;
-      this.kShelf.gain.value = K_WEIGHTING_PARAMS.shelfGainDb;
-      this.kHighpass = this.context.createBiquadFilter();
-      this.kHighpass.type = 'highpass';
-      this.kHighpass.frequency.value = K_WEIGHTING_PARAMS.highpassFrequencyHz;
-      this.kHighpass.Q.value = K_WEIGHTING_PARAMS.highpassQ;
-      this.outputKShelf = this.context.createBiquadFilter();
-      this.outputKShelf.type = 'highshelf';
-      this.outputKShelf.frequency.value = K_WEIGHTING_PARAMS.shelfFrequencyHz;
-      this.outputKShelf.gain.value = K_WEIGHTING_PARAMS.shelfGainDb;
-      this.outputKHighpass = this.context.createBiquadFilter();
-      this.outputKHighpass.type = 'highpass';
-      this.outputKHighpass.frequency.value = K_WEIGHTING_PARAMS.highpassFrequencyHz;
-      this.outputKHighpass.Q.value = K_WEIGHTING_PARAMS.highpassQ;
-      this.measurementSink = this.context.createGain();
-      this.measurementSink.gain.value = 0;
       await this.createLevelerNode();
       if (this.levelerMode !== 'worklet') {
+        this.outputGain = this.context.createGain();
+        this.outputGain.gain.value = 1;
+        this.kShelf = this.context.createBiquadFilter();
+        this.kShelf.type = 'highshelf';
+        this.kShelf.frequency.value = K_WEIGHTING_PARAMS.shelfFrequencyHz;
+        this.kShelf.gain.value = K_WEIGHTING_PARAMS.shelfGainDb;
+        this.kHighpass = this.context.createBiquadFilter();
+        this.kHighpass.type = 'highpass';
+        this.kHighpass.frequency.value = K_WEIGHTING_PARAMS.highpassFrequencyHz;
+        this.kHighpass.Q.value = K_WEIGHTING_PARAMS.highpassQ;
+        this.measurementSink = this.context.createGain();
+        this.measurementSink.gain.value = 0;
         await this.createMeterNode();
+        if (this.meterMode === 'worklet') {
+          this.outputKShelf = this.context.createBiquadFilter();
+          this.outputKShelf.type = 'highshelf';
+          this.outputKShelf.frequency.value = K_WEIGHTING_PARAMS.shelfFrequencyHz;
+          this.outputKShelf.gain.value = K_WEIGHTING_PARAMS.shelfGainDb;
+          this.outputKHighpass = this.context.createBiquadFilter();
+          this.outputKHighpass.type = 'highpass';
+          this.outputKHighpass.frequency.value = K_WEIGHTING_PARAMS.highpassFrequencyHz;
+          this.outputKHighpass.Q.value = K_WEIGHTING_PARAMS.highpassQ;
+        }
         await this.createLimiterNode();
       }
       this.playerGain = this.context.createGain();
@@ -356,6 +360,7 @@ class CaptureSession {
         }
       }
       this.statusTimer = setInterval(() => {
+        if (this.levelerFresh && !this.playerVolumeStateFresh()) this.configureLeveler();
         this.checkWorkletHealth();
         this.report();
       }, STATUS_INTERVAL_MS);
@@ -628,11 +633,9 @@ class CaptureSession {
     if (!this.playerGain || !this.context) {
       return;
     }
-    const volumeCap = Math.max(0, Math.min(1, finite(this.playerVolumeCap, 1)));
-    const freshPlayerMute = this.playerMuted && this.playerVolumeStateFresh();
     // Hard player mute and zero volume always mute output, even if non-zero
     // player-volume compensation is disabled.
-    const value = (freshPlayerMute || (this.playerVolumeStateReliable() && volumeCap <= 0.001)) ? 0 : 1;
+    const value = this.hardPlayerMute() ? 0 : 1;
     if (value <= 0.001) {
       this.rampAudioParam(this.playerGain.gain, 0, 0.008);
       this.lastOutputPeak = 0;
@@ -728,6 +731,7 @@ class CaptureSession {
       this.leveler.onprocessorerror = (event) => {
         this.recoverLevelerFailure(String(event?.message || 'leveler-processor-error'));
       };
+      this.lastLevelerPayload = '';
       this.configureLeveler();
     } catch (error) {
       this.levelerMode = 'fallback';
@@ -760,19 +764,29 @@ class CaptureSession {
     }
   }
 
+  hardPlayerMute() {
+    return this.playerMuted || (this.playerVolumeKnown && !this.playerVolumeConflict
+      && this.playerVolumeCap <= 0.001);
+  }
+
   configureLeveler() {
     if (!this.leveler || this.levelerMode !== 'worklet') return;
-    const configSequence = this.levelerConfigSequence += 1;
-    this.leveler.port.postMessage({
+    this.levelerFresh = this.playerVolumeStateFresh();
+    const payload = {
       type: 'configure',
-      configSequence,
       settings: this.settings,
       playerVolumeCap: this.playerVolumeCap,
       playerVolumeReliable: this.playerVolumeStateReliable(),
-      playerMuted: this.playerMuted && this.playerVolumeStateFresh(),
+      playerMuted: this.hardPlayerMute(),
       allowUnknownVolumeLift: this.canUseAudibleFallbackForLift(),
       programmeKey: this.programmeKey
-    });
+    };
+    const key = JSON.stringify(payload);
+    if (key === this.lastLevelerPayload) return;
+    const configSequence = this.levelerConfigSequence + 1;
+    this.leveler.port.postMessage({ ...payload, configSequence });
+    this.levelerConfigSequence = configSequence;
+    this.lastLevelerPayload = key;
   }
 
   handleLevelerMessage(message) {
@@ -935,7 +949,6 @@ class CaptureSession {
   }
 
   status() {
-    this.configureLeveler();
     const stream = streamSummary(this.stream);
     const context = this.context;
     const meterFrameAgeMs = this.lastMeterFrameAt ? Date.now() - this.lastMeterFrameAt : null;

@@ -5,8 +5,8 @@ const vm=require('vm');
 const {instrument}=require('./real_quality_meter');
 const root=path.resolve(__dirname,'..');
 const runtime=fs.readFileSync(path.join(root,'offscreen/leveler-worklet.js'),'utf8');
-const anchor='const liftedJump = this.currentGainDb > 0.01 && futurePeak > dbToLinear(this.adaptiveTransitionCeilingDb);';
-const replacement='const liftedJump = this.currentGainDb > 0.01 && futurePeak > dbToLinear(this.adaptiveTransitionCeilingDb)\n        && rawInputPeak > this.previousInputFramePeak * PROGRAMME_JUMP_RATIO;';
+const anchor='const liftedJump = this.currentGainDb > 0.01 && futurePeak > this.adaptiveLinear;';
+const replacement='const liftedJump = this.currentGainDb > 0.01 && futurePeak > this.adaptiveLinear\n        && rawInputPeak > this.previousInputFramePeak * PROGRAMME_JUMP_RATIO;';
 // Preserve a reproducible pre-fix counterfactual after the narrow fix lands.
 const baseline=runtime.includes(replacement)?runtime.replace(replacement,anchor):runtime;
 function candidate(source){

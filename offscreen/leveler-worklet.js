@@ -37,6 +37,72 @@ const LIFT_RELEASE_SECONDS = 0.12;
 const MAX_GAIN_INCREASE_STEP_DB = 3;
 // The worklet sample rate is fixed for its lifetime. Compute invariant
 // coefficients once, leaving only the gain-state decision in the sample loop.
+const TP_TAPS = 24;
+function i0(x) {
+  let s = 1, v = 1;
+  for (let k = 1; k <= 16; ++k) {
+    v *= (x / (2 * k)) ** 2;
+    s += v;
+  }
+  return s;
+}
+const TP_PHASES = [0.25, 0.5, 0.75].map(phase => {
+  const w = new Float64Array(TP_TAPS);
+  const r = TP_TAPS / 2;
+  let sum = 0;
+  for (let i = 0; i < TP_TAPS; ++i) {
+    const d = phase + r - 1 - i;
+    w[i] = Math.sin(Math.PI * d) / (Math.PI * d) * i0(2 * Math.sqrt(1 - (d / r) ** 2));
+    sum += w[i];
+  }
+  for (let i = 0; i < TP_TAPS; ++i) w[i] /= sum;
+  return w;
+});
+const TP_BOUND = (1 + 1e-12) * Math.max(...TP_PHASES.map(w =>
+  w.reduce((sum, v) => sum + Math.abs(v), 0)));
+
+class Peak4x {
+  constructor() {
+    this.length = TP_TAPS;
+    this.reset();
+  }
+
+  reset() {
+    this.current = this.previous = this.size = 0;
+  }
+
+  push(delay, index, channels, ceiling) {
+    let peak = Math.abs(delay[0][index]);
+    if (channels === 2) peak = Math.max(peak, Math.abs(delay[1][index]));
+    this.current = Math.max(this.current, peak);
+    const bound = Math.max(this.previous, this.current) * TP_BOUND;
+    if (++this.size === TP_TAPS) {
+      this.previous = this.current;
+      this.size = this.current = 0;
+    }
+    if (bound <= ceiling) return peak;
+    const a = TP_PHASES[0], b = TP_PHASES[1], c = TP_PHASES[2];
+    for (let ch = 0; ch < channels; ++ch) {
+      const pcm = delay[ch];
+      let j = index + 1 - TP_TAPS;
+      if (j < 0) j += DELAY_LENGTH;
+      let x = 0, y = 0, z = 0;
+      for (let i = 0; i < TP_TAPS; ++i) {
+        const v = pcm[j];
+        if (++j === DELAY_LENGTH) j = 0;
+        x += v * a[i];
+        y += v * b[i];
+        z += v * c[i];
+      }
+      peak = Math.max(peak, Math.abs(x), Math.abs(y), Math.abs(z));
+    }
+    return peak;
+  }
+}
+
+const settingAlpha = 1 - Math.exp(-1 / (sampleRate * 0.03));
+const muteAlpha = 1 - Math.exp(-1 / (sampleRate * 0.008));
+const limiterRelease = 1 - Math.exp(-1 / (sampleRate * 0.08));
 const CUT_ATTACK_ALPHA = 1 - Math.exp(-1 / (sampleRate * CUT_ATTACK_SECONDS));
 const CUT_RELEASE_ALPHA = 1 - Math.exp(-1 / (sampleRate * CUT_RELEASE_SECONDS));
 const LIFT_ATTACK_ALPHA = 1 - Math.exp(-1 / (sampleRate * LIFT_ATTACK_SECONDS));
@@ -69,7 +135,6 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
     this.energyHistory = new Float64Array(HISTORY_SIZE);
     this.inputPeakHistory = new Float32Array(HISTORY_SIZE);
     this.outputEnergyHistory = new Float64Array(HISTORY_SIZE);
-    this.outputPeakHistory = new Float32Array(HISTORY_SIZE);
     this.historyIndex = 0;
     this.historyCount = 0;
     this.liftHoldHistory = new Float64Array(LIFT_HOLD_LEARNED_FRAMES);
@@ -85,8 +150,7 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
     this.programmeParams = PROGRAMME_PARAMS;
     this.programmeState = this.programmeEstimator.snapshot();
     this.volumeCheckpoints = Array.from({ length: VOLUME_CHECKPOINT_FRAMES }, () => ({
-      counts: new Uint32Array(this.programmeEstimator.binCount),
-      energySums: new Float64Array(this.programmeEstimator.binCount),
+      bin: -1, count: 0, sum: 0,
       acceptedBlocks: 0,
       sourcePeak: 0
     }));
@@ -102,6 +166,8 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
     this.delayBaseCeiling = new Float64Array(DELAY_LENGTH);
     this.delayBaseCeiling.fill(dbToLinear(BASE_LIMITER_CEILING_DB));
     this.delayIndex = 0;
+    this.tp = new Peak4x();
+    this.tpHold = this.tpBoundary = this.tpRemaining = 0;
     this.frameSamples = 0;
     this.inputEnergySum = 0;
     this.inputPeak = 0;
@@ -129,6 +195,8 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
     this.adaptiveTransitionCeilingDb = PROGRAMME_PARAMS.programmeTargetDb
       + PROGRAMME_PARAMS.transitionDefaultCrestDb;
     this.transitionCeilingDb = this.adaptiveTransitionCeilingDb;
+    this.baseLinear = dbToLinear(BASE_LIMITER_CEILING_DB);
+    this.transitionLinear = this.adaptiveLinear = dbToLinear(this.transitionCeilingDb);
     this.transitionProtectionSamples = 0;
     this.lastControl = null;
     this.controlInput = {};
@@ -199,7 +267,11 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
     if (this.configured && !programmeChanged && previousVolumeReliable
       && this.respectPlayerVolume && this.playerVolumeReliable && this.playerVolumeCap > 0.001) {
       const ratio = previousSourceVolumeGain / this.sourceVolumeGain;
-      if (ratio !== 1) this.invalidateRecentVolumeMeasurement();
+      if (ratio !== 1) {
+        this.tpBoundary = Math.max(this.tpRemaining ? this.tpBoundary : 0, this.baseLinear);
+        this.tpRemaining = LOOKAHEAD_SAMPLES + this.tp.length;
+        this.invalidateRecentVolumeMeasurement();
+      }
     }
     this.allowUnknownVolumeLift = message.allowUnknownVolumeLift === true;
     // Player mute and zero volume are always hard output boundaries,
@@ -225,6 +297,8 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
     this.transitionInput.programmeTargetDb = this.programmeParams.programmeTargetDb + this.volumeDb();
     this.adaptiveTransitionCeilingDb = computeTransitionCeilingDb(this.transitionInput, this.programmeParams);
     this.transitionCeilingDb = this.adaptiveTransitionCeilingDb;
+    this.baseLinear = dbToLinear(this.baseCeilingDb());
+    this.transitionLinear = this.adaptiveLinear = dbToLinear(this.transitionCeilingDb);
     this.port.postMessage({
       type: 'configured',
       configSequence: Math.max(0, Math.floor(Number(message.configSequence) || 0))
@@ -233,8 +307,6 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
 
   saveVolumeCheckpoint() {
     const checkpoint = this.volumeCheckpoints[this.volumeCheckpointIndex];
-    checkpoint.counts.set(this.programmeEstimator.counts);
-    checkpoint.energySums.set(this.programmeEstimator.energySums);
     checkpoint.acceptedBlocks = this.programmeEstimator.acceptedBlocks;
     checkpoint.sourcePeak = this.sourceInputPeak;
     this.volumeCheckpointIndex = (this.volumeCheckpointIndex + 1) % VOLUME_CHECKPOINT_FRAMES;
@@ -249,8 +321,13 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
       const index = (this.volumeCheckpointIndex - this.volumeCheckpointCount
         + VOLUME_CHECKPOINT_FRAMES) % VOLUME_CHECKPOINT_FRAMES;
       const checkpoint = this.volumeCheckpoints[index];
-      this.programmeEstimator.counts.set(checkpoint.counts);
-      this.programmeEstimator.energySums.set(checkpoint.energySums);
+      // Checkpoints are post-frame. Undo only frames newer than the oldest.
+      for (let n = this.volumeCheckpointCount - 1; n > 0; --n) {
+        const u = this.volumeCheckpoints[(index + n) % VOLUME_CHECKPOINT_FRAMES];
+        if (u.bin < 0) continue;
+        this.programmeEstimator.counts[u.bin] = u.count;
+        this.programmeEstimator.energySums[u.bin] = u.sum;
+      }
       this.programmeEstimator.acceptedBlocks = checkpoint.acceptedBlocks;
       this.programmeEstimator.recompute();
       this.programmeState = this.programmeEstimator.snapshot();
@@ -280,6 +357,8 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
     // reset gain, or mix a partial old measurement frame into the new programme.
     for (const channel of this.delay) channel.fill(0);
     for (const channel of this.dryDelay) channel.fill(0);
+    this.tp.reset();
+    this.tpHold = this.tpBoundary = this.tpRemaining = 0;
     this.filterState.fill(0);
     this.frameSamples = 0;
     this.inputEnergySum = 0;
@@ -290,7 +369,6 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
     this.energyHistory.fill(0);
     this.inputPeakHistory.fill(0);
     this.outputEnergyHistory.fill(0);
-    this.outputPeakHistory.fill(0);
     this.historyIndex = 0;
     this.historyCount = 0;
     this.liftHoldCount = 0;
@@ -418,22 +496,17 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
     this.energyHistory[this.historyIndex] = sourceEnergy;
     this.inputPeakHistory[this.historyIndex] = this.inputPeak;
     this.outputEnergyHistory[this.historyIndex] = outputEnergy;
-    this.outputPeakHistory[this.historyIndex] = this.outputPeak;
     this.historyIndex = (this.historyIndex + 1) % HISTORY_SIZE;
     this.historyCount = Math.min(HISTORY_SIZE, this.historyCount + 1);
 
     const instantSourceDb = energyToDb(sourceEnergy);
     const momentarySourceEnergy = this.meanLast(this.energyHistory, MOMENTARY_FRAMES);
     const momentarySourceDb = energyToDb(momentarySourceEnergy);
-    this.updateLiftHold(
-      momentarySourceEnergy,
-      momentarySourceDb,
-      energyToDb(this.meanLast(this.energyHistory, 5))
-    );
-    const shortTermSourceDb = energyToDb(this.meanLast(this.energyHistory, SHORT_TERM_FRAMES));
-    const fastSourceDb = Math.max(instantSourceDb, energyToDb(this.meanLast(this.energyHistory, 5)));
-    const outputMomentaryDb = energyToDb(this.meanLast(this.outputEnergyHistory, MOMENTARY_FRAMES));
-    const outputShortTermDb = energyToDb(this.meanLast(this.outputEnergyHistory, SHORT_TERM_FRAMES));
+    const fastMeanDb = energyToDb(this.meanLast(this.energyHistory, 5));
+    this.updateLiftHold(momentarySourceEnergy, momentarySourceDb, fastMeanDb);
+    const fastSourceDb = Math.max(instantSourceDb, fastMeanDb);
+    const undo = this.volumeCheckpoints[this.volumeCheckpointIndex];
+    undo.bin = -1;
     this.signalActive = instantSourceDb > (this.signalActive ? -68 : -62)
       && sourcePeak > (this.signalActive ? 0.000175 : 0.00035);
 
@@ -441,7 +514,7 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
       this.silenceFrames = 0;
       this.programmeStrideFrames += 1;
       if (this.historyCount >= MOMENTARY_FRAMES && this.programmeStrideFrames >= PROGRAMME_BLOCK_STRIDE_FRAMES) {
-        this.programmeState = this.programmeEstimator.addBlock(momentarySourceEnergy);
+        this.programmeState = this.programmeEstimator.addBlock(momentarySourceEnergy, undo);
         this.programmeStrideFrames = 0;
       }
       const canLift = this.playerVolumeReliable || this.allowUnknownVolumeLift || !this.respectPlayerVolume;
@@ -475,6 +548,7 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
     this.transitionInput.cutStrength = this.cutStrength;
     this.transitionInput.programmeTargetDb = this.programmeParams.programmeTargetDb + volumeDb;
     this.adaptiveTransitionCeilingDb = computeTransitionCeilingDb(this.transitionInput, this.programmeParams);
+    this.adaptiveLinear = dbToLinear(this.adaptiveTransitionCeilingDb);
 
     this.reportInputPeak = Math.max(this.reportInputPeak, this.inputPeak);
     this.reportOutputPeak = Math.max(this.reportOutputPeak, this.outputPeak);
@@ -485,6 +559,9 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
     const shouldReport = this.controlFrameSequence === 1
       || (this.controlFrameSequence - 1) % STATE_REPORT_INTERVAL_FRAMES === 0;
     if (shouldReport) {
+      const shortTermSourceDb = energyToDb(this.meanLast(this.energyHistory, SHORT_TERM_FRAMES));
+      const outputMomentaryDb = energyToDb(this.meanLast(this.outputEnergyHistory, MOMENTARY_FRAMES));
+      const outputShortTermDb = energyToDb(this.meanLast(this.outputEnergyHistory, SHORT_TERM_FRAMES));
       const programmeDb = Number.isFinite(this.programmeState.programmeDb)
         ? this.programmeState.programmeDb
         : null;
@@ -575,10 +652,7 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
     const output = outputs[0] || [];
     if (!output.length) return true;
     const frames = output[0].length;
-    const settingAlpha = 1 - Math.exp(-1 / (sampleRate * 0.03));
-    const muteAlpha = 1 - Math.exp(-1 / (sampleRate * 0.008));
-    const limiterRelease = 1 - Math.exp(-1 / (sampleRate * 0.08));
-    const baseCeiling = dbToLinear(this.baseCeilingDb());
+    const baseCeiling = this.baseLinear;
     for (let frame = 0; frame < frames; frame += 1) {
       this.cutStrength += (this.targetCutStrength - this.cutStrength) * settingAlpha;
       this.liftStrength += (this.targetLiftStrength - this.liftStrength) * settingAlpha;
@@ -615,7 +689,7 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
       // Sustained lifted crests are handled by the ordinary limiter. Only a
       // source-level jump may renew the temporary transition ceiling; otherwise
       // normal high-crest programmes keep the short protection alive forever.
-      const liftedJump = this.currentGainDb > 0.01 && futurePeak > dbToLinear(this.adaptiveTransitionCeilingDb)
+      const liftedJump = this.currentGainDb > 0.01 && futurePeak > this.adaptiveLinear
         && rawInputPeak > this.previousInputFramePeak * PROGRAMME_JUMP_RATIO;
       const newSignalOnset = !this.signalActive && futurePeak * this.sourceVolumeGain > ONSET_PROTECTION_THRESHOLD;
       const activeProgrammeJump = this.signalActive
@@ -628,16 +702,27 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
           TRANSITION_PROTECTION_SAMPLES
         );
         this.transitionCeilingDb = this.adaptiveTransitionCeilingDb;
+        this.transitionLinear = this.adaptiveLinear;
       }
-      const ceiling = dbToLinear(this.ceilingDb());
+      const ceiling = this.transitionProtectionSamples > 0
+        ? Math.min(baseCeiling, this.transitionLinear) : baseCeiling;
       this.delayBaseCeiling[this.delayIndex] = baseCeiling;
-      const required = futurePeak > ceiling ? ceiling / Math.max(futurePeak, 1e-12) : 1;
+      let tpCeiling = baseCeiling;
+      if (this.tpRemaining > 0) {
+        --this.tpRemaining;
+        tpCeiling = Math.max(baseCeiling, this.tpBoundary);
+      }
+      const isp = this.tp.push(this.delay, this.delayIndex, output.length, tpCeiling);
+      const ispGain = isp > tpCeiling ? tpCeiling / isp : 1;
+      const required = Math.min(futurePeak > ceiling ? ceiling / futurePeak : 1, ispGain);
       if (required < this.limiterGain) {
         this.limiterGain = required;
+        if (required === ispGain) this.tpHold = LOOKAHEAD_SAMPLES + this.tp.length;
         this.limitedSamples += 1;
         this.limiterTickCount += 1;
       } else {
-        this.limiterGain += (1 - this.limiterGain) * limiterRelease;
+        if (this.tpHold > 0) --this.tpHold;
+        else this.limiterGain += (1 - this.limiterGain) * limiterRelease;
       }
       const readIndex = (this.delayIndex + 1) % DELAY_LENGTH;
       // Transport only player attenuation. Real onset protection must still

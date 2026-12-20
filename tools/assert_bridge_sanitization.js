@@ -15,7 +15,7 @@ const checks = [
   ['bridge prunes detached media listeners', /function pruneMediaListeners\(\)/.test(bridge) && /media\.isConnected/.test(bridge) && /mediaListeners\.delete\(media\)/.test(bridge)],
   ['bridge observes media without WebAudio', /function discoverMedia\(root/.test(bridge) && /document\.createTreeWalker\(root, NodeFilter\.SHOW_ELEMENT\)/.test(bridge) && !/AudioContext|createMediaElementSource|createMediaStreamSource/.test(bridge)],
   ['bridge scan budget limits traversal before materializing the full DOM', !/querySelectorAll\('\*'\)/.test(bridge) && /budget\.count >= MAX_SCAN_NODES/.test(bridge)],
-  ['bridge incrementally discovers mutation-added media', /for \(const node of record\.addedNodes\)/.test(bridge) && /discoverMedia\(node, \{ count: 0 \}\)/.test(bridge)],
+  ['bridge shares one mutation budget', /const budget = \{ count: 0, seen: new WeakSet\(\) \};\s*batch: for \(const record of records\)/.test(bridge) && /discoverMedia\(node, budget\)/.test(bridge) && !/discoverMedia\(node, \{ count: 0 \}\)/.test(bridge)],
   ['bridge observes discovered open shadow roots', /function observeRoot\(root\)/.test(bridge) && /observeRoot\(element\.shadowRoot\)/.test(bridge) && /observer\.observe\(root/.test(bridge)],
   ['normal status reads the media registry instead of rescanning the DOM', /function currentMedia\(\)/.test(bridge) && /const media = currentMedia\(\)/.test(bridge) && /FULL_RESCAN_INTERVAL_MS = 15000/.test(bridge) && /ensurePeriodicDiscovery\(\)/.test(bridge)],
   ['bridge retains a bounded slow rescan for late shadow-root attachment', /function fullRescanMedia\(\)/.test(bridge) && /Date\.now\(\) - lastFullScanAt >= FULL_RESCAN_INTERVAL_MS/.test(bridge)],
