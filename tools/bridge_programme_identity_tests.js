@@ -40,4 +40,36 @@ assert.equal(f.key([media, helper]), second, 'muted helper excluded');
 helper.muted = false; helper.volume = 0; assert.equal(f.key([media, helper]), second, 'zero volume helper excluded');
 const other = fixture('www.youtube.com'); assert.equal(other.identity(media), 'blob:', 'other platforms retain opaque source normalization');
 const absent = { ...media, closest: () => null }; assert.equal(f.identity(absent), 'blob:', 'missing container keeps original behavior');
-console.log('PASS production programme identity: real switch, source churn, missing/conflicting/untrusted/bounded evidence, helpers, other sites');
+
+// Cross-frame aggregation in background.js must keep muted/zero-volume helper frames
+// from changing programmeKey or forcing a player-volume conflict.
+const bgSource = fs.readFileSync(path.join(__dirname, '../background.js'), 'utf8');
+const aggStart = bgSource.indexOf('function mediaStateFromStatuses(');
+const aggEnd = bgSource.indexOf('function currentTabMediaState(');
+assert(aggStart > 0 && aggEnd > aggStart, 'mediaStateFromStatuses found in background.js');
+const bgCtx = vm.createContext({
+  tabHints: new Map(),
+  lastProgrammeKeys: new Map(),
+  finite: (v, fallback = 0) => (Number.isFinite(Number(v)) ? Number(v) : fallback)
+});
+vm.runInContext(bgSource.slice(aggStart, aggEnd), bgCtx);
+const mainFrame = { playerActiveMediaCount: 1, playerMuted: false, playerVolumeCap: 1, playerVolumeKnown: true, playerVolumeConflict: false, programmeKey: 'prog-main' };
+const mutedIframe = { playerActiveMediaCount: 1, playerMuted: true, playerVolumeCap: 0, playerVolumeKnown: true, playerVolumeConflict: false, programmeKey: 'prog-helper' };
+const zeroIframe = { playerActiveMediaCount: 1, playerMuted: false, playerVolumeCap: 0, playerVolumeKnown: true, playerVolumeConflict: false, programmeKey: 'prog-zero' };
+const baseState = bgCtx.mediaStateFromStatuses(1, [mainFrame]);
+assert.equal(baseState.programmeKey, 'prog-main');
+assert.equal(baseState.playerVolumeCap, 1);
+assert.equal(baseState.playerVolumeConflict, false);
+const withMutedIframe = bgCtx.mediaStateFromStatuses(1, [mainFrame, mutedIframe]);
+assert.equal(withMutedIframe.programmeKey, 'prog-main', 'muted helper iframe must not mutate programmeKey');
+assert.equal(withMutedIframe.playerVolumeCap, 1, 'muted helper iframe must not drop volume cap to 0');
+assert.equal(withMutedIframe.playerVolumeConflict, false, 'muted helper iframe must not trigger volume conflict');
+const withZeroIframe = bgCtx.mediaStateFromStatuses(1, [mainFrame, zeroIframe]);
+assert.equal(withZeroIframe.programmeKey, 'prog-main', 'zero-volume helper iframe must not mutate programmeKey');
+assert.equal(withZeroIframe.playerVolumeConflict, false, 'zero-volume helper iframe must not trigger volume conflict');
+const allMutedState = bgCtx.mediaStateFromStatuses(1, [mutedIframe]);
+assert.equal(allMutedState.playerMuted, true, 'all-muted active frames still report page mute');
+assert.equal(allMutedState.playerVolumeCap, 0, 'all-muted active frames report zero volume cap');
+assert.equal(allMutedState.programmeKey, 'prog-main', 'all-muted fallback retains last audible programmeKey');
+
+console.log('PASS production programme identity: real switch, source churn, missing/conflicting/untrusted/bounded evidence, helpers, cross-frame aggregation, other sites');

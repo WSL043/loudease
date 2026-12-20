@@ -381,4 +381,24 @@ configure(muted, {}, { playerMuted: true });
 const mutedOut = render(muted, 0.5, 0.2);
 assert('hard player mute is preserved', mutedOut.rms < 0.001, String(mutedOut.rms));
 
+const mutedNoRespect = new ProcessorClass();
+configure(mutedNoRespect, { respectPlayerVolume: false }, { playerMuted: true, playerVolumeCap: 0, playerVolumeReliable: true });
+const mutedNoRespectOut = render(mutedNoRespect, 0.5, 0.4);
+assert('hard player mute holds even when respectPlayerVolume is false', mutedNoRespectOut.peak === 0, String(mutedNoRespectOut.peak));
+
+const zeroVolNoRespect = new ProcessorClass();
+configure(zeroVolNoRespect, { respectPlayerVolume: false }, { playerMuted: false, playerVolumeCap: 0, playerVolumeReliable: true });
+const zeroVolOut = render(zeroVolNoRespect, 0.5, 0.4);
+assert('reliable zero player volume mutes even when respectPlayerVolume is false', zeroVolOut.peak === 0, String(zeroVolOut.peak));
+
+const disabledBypass = new ProcessorClass();
+configure(disabledBypass, { enabled: false, cutStrength: 100, liftStrength: 100 });
+const disabledOut = render(disabledBypass, 0.5, 0.99);
+assert('disabled processing passes high peaks through unattenuated', disabledOut.peak > 0.985 && latest(disabledBypass).hardClippedSamples === 0, JSON.stringify({ peak: disabledOut.peak, clipped: latest(disabledBypass).hardClippedSamples }));
+
+const zeroStrengthBypass = new ProcessorClass();
+configure(zeroStrengthBypass, { enabled: true, cutStrength: 0, liftStrength: 0 });
+const zeroStrengthOut = render(zeroStrengthBypass, 0.5, 0.99);
+assert('zero cut and lift strength passes high peaks through unattenuated', zeroStrengthOut.peak > 0.985 && latest(zeroStrengthBypass).hardClippedSamples === 0, JSON.stringify({ peak: zeroStrengthOut.peak, clipped: latest(zeroStrengthBypass).hardClippedSamples }));
+
 if (process.exitCode) process.exit(process.exitCode);

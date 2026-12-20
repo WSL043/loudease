@@ -505,12 +505,13 @@ function mediaStateFromStatuses(tabId, statuses = []) {
   const tabAudible = Boolean(hint?.audible);
   let activeCount = 0;
   let mutedActiveCount = 0;
+  let audibleActiveCount = 0;
   let maxVolumeCap = 0;
-  let minVolumeCap = 1;
+  let minAudibleVolumeCap = 1;
   let hasVolumeConflict = false;
   let hasMediaVolume = false;
-  let knownVolumeCount = 0;
-  const activeProgrammeKeys = new Set();
+  let knownAudibleVolumeCount = 0;
+  const audibleProgrammeKeys = new Set();
   const fallbackProgrammeKeys = new Set();
 
   for (const status of statuses) {
@@ -518,7 +519,6 @@ function mediaStateFromStatuses(tabId, statuses = []) {
     const frameProgrammeKey = String(status.programmeKey || '').slice(0, 64);
     if (frameProgrammeKey) {
       fallbackProgrammeKeys.add(frameProgrammeKey);
-      if (frameActiveCount > 0) activeProgrammeKeys.add(frameProgrammeKey);
     }
     if (frameActiveCount <= 0) {
       continue;
@@ -527,25 +527,32 @@ function mediaStateFromStatuses(tabId, statuses = []) {
     const frameMuted = Boolean(status.playerMuted);
     const frameVolume = Math.max(0, Math.min(1, finite(status.playerVolumeCap, 1)));
     const frameVolumeKnown = status.playerVolumeKnown === true;
+    const frameIsMutedOrZero = frameMuted || (frameVolumeKnown && frameVolume <= 0.001) || frameVolume <= 0;
     if (frameVolumeKnown) {
       hasMediaVolume = true;
-      knownVolumeCount += frameActiveCount;
-      maxVolumeCap = Math.max(maxVolumeCap, frameVolume);
-      if (frameVolume > 0.001) {
-        minVolumeCap = Math.min(minVolumeCap, frameVolume);
-      } else {
-        minVolumeCap = Math.min(minVolumeCap, 0);
-      }
-      hasVolumeConflict = hasVolumeConflict || Boolean(status.playerVolumeConflict);
     }
-    if (frameMuted || frameVolume <= 0 || tabMuted) {
+    if (frameIsMutedOrZero || tabMuted) {
       mutedActiveCount += frameActiveCount;
+    }
+    // Only audible frames contribute to programme identity and non-zero volume conflict.
+    // A muted or zero-volume helper iframe must never reset the main programme or force a conflict.
+    if (!frameIsMutedOrZero) {
+      audibleActiveCount += frameActiveCount;
+      if (frameProgrammeKey) {
+        audibleProgrammeKeys.add(frameProgrammeKey);
+      }
+      if (frameVolumeKnown) {
+        knownAudibleVolumeCount += frameActiveCount;
+        maxVolumeCap = Math.max(maxVolumeCap, frameVolume);
+        minAudibleVolumeCap = Math.min(minAudibleVolumeCap, frameVolume);
+        hasVolumeConflict = hasVolumeConflict || Boolean(status.playerVolumeConflict);
+      }
     }
   }
 
   let programmeKey = '';
-  if (activeProgrammeKeys.size > 0) {
-    programmeKey = Array.from(activeProgrammeKeys).sort().join(':').slice(0, 240);
+  if (audibleProgrammeKeys.size > 0) {
+    programmeKey = Array.from(audibleProgrammeKeys).sort().join(':').slice(0, 240);
     lastProgrammeKeys.set(tabId, programmeKey);
   } else if (lastProgrammeKeys.has(tabId)) {
     programmeKey = lastProgrammeKeys.get(tabId);
@@ -567,11 +574,11 @@ function mediaStateFromStatuses(tabId, statuses = []) {
       tabAudibleHint: tabAudible
     };
   }
-  const safeMinVolumeCap = minVolumeCap === 1 && maxVolumeCap === 0 ? 0 : minVolumeCap;
+  const safeMinVolumeCap = audibleActiveCount > 0 && knownAudibleVolumeCount > 0 ? minAudibleVolumeCap : 0;
   const allDetectedMuted = activeCount > 0 && mutedActiveCount >= activeCount;
   const pageMuteReliable = allDetectedMuted && !tabAudible;
   const audibleVolumeMismatch = allDetectedMuted && tabAudible && !tabMuted;
-  hasVolumeConflict = hasVolumeConflict || (knownVolumeCount > 1 && (maxVolumeCap - safeMinVolumeCap) > 0.05);
+  hasVolumeConflict = hasVolumeConflict || (knownAudibleVolumeCount > 1 && (maxVolumeCap - safeMinVolumeCap) > 0.05);
 
   return {
     playerActiveMediaCount: activeCount,
@@ -1353,6 +1360,8 @@ async function startTabCapture(tabId, tabUrl, providedStreamId = '', popupStream
     addEvent('capture:start-error', { tabId, stage: 'ensure-offscreen', error: message });
     return { ok: false, error: message };
   }
+  // Ask automatic mode to bypass before the capture graph starts so the tab is not processed twice.
+  await notifyAutoEngineCaptureState(tabId, true);
   let response;
   try {
     /* WVB_DEV_DIAGNOSTICS_START */
@@ -1372,12 +1381,14 @@ async function startTabCapture(tabId, tabUrl, providedStreamId = '', popupStream
     const message = String(error?.message || error);
     addEvent('capture:start-error', { tabId, stage: 'offscreen-message', error: message });
     rememberCaptureFailure(tabId, 'error', message, { stage: 'offscreen-message' });
+    await notifyAutoEngineCaptureState(tabId, false);
     return { ok: false, error: message };
   }
   if (!response?.ok) {
     const message = response?.error || '整页接管失败';
     addEvent('capture:start-error', { tabId, stage: 'offscreen-start', error: message });
     rememberCaptureFailure(tabId, 'error', message, { stage: 'offscreen-start' });
+    await notifyAutoEngineCaptureState(tabId, false);
     return { ok: false, error: message };
   }
   const captureStatus = response?.status && typeof response.status === 'object' ? response.status : {};
@@ -1638,8 +1649,24 @@ function mergeAutoStatus(status, tabId, mode) {
   return status;
 }
 
+async function notifyAutoEngineCaptureState(tabId, captured) {
+  if (!Number.isInteger(tabId)) return;
+  try {
+    await Promise.race([
+      chrome.tabs.sendMessage(tabId, { type: 'WVB_AUTO_SET_CAPTURED', captured: Boolean(captured) }).catch(() => null),
+      sleep(250)
+    ]);
+  } catch (_) {}
+}
+
 async function injectAutoEngineIntoOpenTabs() {
   try {
+    const manifest = chrome.runtime.getManifest();
+    const declaresAutoEngine = Array.isArray(manifest?.content_scripts)
+      && manifest.content_scripts.some((entry) => Array.isArray(entry.js) && entry.js.includes('content/auto-engine.js'));
+    if (!declaresAutoEngine) return;
+    const autoMode = await readAutoMode();
+    if (autoMode.enabled === false) return;
     const tabs = await chrome.tabs.query({ url: ['http://*/*', 'https://*/*'] });
     for (const tab of tabs.slice(0, 200)) {
       if (!Number.isInteger(tab.id)) continue;

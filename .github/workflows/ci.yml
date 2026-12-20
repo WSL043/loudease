@@ -25,8 +25,14 @@ jobs:
       - name: Surface unresolved true-peak results
         if: steps.true_peak.outcome == 'failure'
         run: Write-Output '::warning title=Unresolved true-peak audit::The strict inter-sample audit failed. This non-blocking research step does not establish true-peak safety. Review its output and docs/DSP_EVALUATION.md.'
+      - name: Automatic mode integration
+        env:
+          WVB_E2E_HEADLESS: '1'
+        run: npm run test:auto
       - name: Popup persistence integration
         run: npm run test:slider
+      - name: Silent sink integration
+        run: npm run test:silent
       - name: Offline candidate peak regressions (not shipped)
         run: |
           node tools/true_peak_candidate.js

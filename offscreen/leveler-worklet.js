@@ -96,6 +96,7 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
     this.programmeStrideFrames = 0;
     this.programmeKey = '';
     this.delay = [new Float32Array(DELAY_LENGTH), new Float32Array(DELAY_LENGTH)];
+    this.dryDelay = [new Float32Array(DELAY_LENGTH), new Float32Array(DELAY_LENGTH)];
     // Carry the player-volume safety boundary with its delayed PCM. A later
     // DOM notification must not attenuate samples that may already reflect it.
     this.delayBaseCeiling = new Float64Array(DELAY_LENGTH);
@@ -118,6 +119,7 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
     this.cutStrength = this.targetCutStrength = 0;
     this.liftStrength = this.targetLiftStrength = 0;
     this.enabled = this.targetEnabled = 0;
+    this.wetMix = this.targetWetMix = 0;
     this.respectPlayerVolume = true;
     this.playerVolumeCap = this.targetPlayerVolumeCap = 1;
     this.playerVolumeReliable = false;
@@ -200,14 +202,18 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
       if (ratio !== 1) this.invalidateRecentVolumeMeasurement();
     }
     this.allowUnknownVolumeLift = message.allowUnknownVolumeLift === true;
-    this.targetMuteGain = this.respectPlayerVolume && (message.playerMuted === true
+    // Player mute and zero volume are always hard output boundaries,
+    // independent of whether non-zero player-volume compensation is enabled.
+    this.targetMuteGain = (message.playerMuted === true
       || (this.playerVolumeReliable && this.playerVolumeCap <= 0.001)) ? 0 : 1;
+    this.targetWetMix = (this.targetEnabled > 0 && (this.targetCutStrength > 0.001 || this.targetLiftStrength > 0.001)) ? 1 : 0;
     if (nextProgrammeKey) this.programmeKey = nextProgrammeKey;
     if (programmeChanged || message.resetProgramme === true) this.resetProgramme();
     if (!this.configured) {
       this.enabled = this.targetEnabled;
       this.cutStrength = this.targetCutStrength;
       this.liftStrength = this.targetLiftStrength;
+      this.wetMix = this.targetWetMix;
       this.playerVolumeCap = this.targetPlayerVolumeCap;
       this.muteGain = this.targetMuteGain;
       this.configured = true;
@@ -273,6 +279,7 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
     // A real source boundary must not replay old gained PCM at the new source's
     // reset gain, or mix a partial old measurement frame into the new programme.
     for (const channel of this.delay) channel.fill(0);
+    for (const channel of this.dryDelay) channel.fill(0);
     this.filterState.fill(0);
     this.frameSamples = 0;
     this.inputEnergySum = 0;
@@ -576,6 +583,7 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
       this.cutStrength += (this.targetCutStrength - this.cutStrength) * settingAlpha;
       this.liftStrength += (this.targetLiftStrength - this.liftStrength) * settingAlpha;
       this.enabled += (this.targetEnabled - this.enabled) * settingAlpha;
+      this.wetMix += (this.targetWetMix - this.wetMix) * settingAlpha;
       this.muteGain += (this.targetMuteGain - this.muteGain) * muteAlpha;
       let gainAlpha;
       if (this.targetGainDb < this.currentGainDb && this.targetGainDb < 0) gainAlpha = CUT_ATTACK_ALPHA;
@@ -594,6 +602,7 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
       for (let channel = 0; channel < output.length; channel += 1) {
         const source = input[channel] || input[0];
         const sample = source ? source[frame] || 0 : 0;
+        this.dryDelay[channel][this.delayIndex] = sample;
         this.delay[channel][this.delayIndex] = sample * levelGain;
         futurePeak = Math.max(futurePeak, Math.abs(sample * levelGain));
         const sourceSample = sample * this.sourceVolumeGain;
@@ -644,18 +653,28 @@ class WebVolumeBalancerLevelerProcessor extends AudioWorkletProcessor {
         this.limitedSamples += 1;
         this.limiterTickCount += 1;
       }
+      const bypassActive = this.wetMix <= 0.0001;
       for (let channel = 0; channel < output.length; channel += 1) {
-        let sample = this.delay[channel][readIndex] * this.limiterGain * this.muteGain;
-        if (sample > outputCeiling) {
-          const overshoot = sample - outputCeiling;
-          this.maxHardClipOvershoot = Math.max(this.maxHardClipOvershoot, overshoot);
-          sample = outputCeiling;
-          if (overshoot > 1e-7) this.hardClippedSamples += 1;
-        } else if (sample < -outputCeiling) {
-          const overshoot = -sample - outputCeiling;
-          this.maxHardClipOvershoot = Math.max(this.maxHardClipOvershoot, overshoot);
-          sample = -outputCeiling;
-          if (overshoot > 1e-7) this.hardClippedSamples += 1;
+        const dry = this.dryDelay[channel][readIndex];
+        let sample;
+        if (bypassActive) {
+          sample = dry * this.muteGain;
+        } else {
+          let wet = this.delay[channel][readIndex] * this.limiterGain * this.muteGain;
+          if (wet > outputCeiling) {
+            const overshoot = wet - outputCeiling;
+            this.maxHardClipOvershoot = Math.max(this.maxHardClipOvershoot, overshoot);
+            wet = outputCeiling;
+            if (overshoot > 1e-7) this.hardClippedSamples += 1;
+          } else if (wet < -outputCeiling) {
+            const overshoot = -wet - outputCeiling;
+            this.maxHardClipOvershoot = Math.max(this.maxHardClipOvershoot, overshoot);
+            wet = -outputCeiling;
+            if (overshoot > 1e-7) this.hardClippedSamples += 1;
+          }
+          sample = this.wetMix >= 0.9999
+            ? wet
+            : wet * this.wetMix + (dry * this.muteGain) * (1 - this.wetMix);
         }
         output[channel][frame] = sample;
         this.outputEnergySum += sample * sample / output.length;

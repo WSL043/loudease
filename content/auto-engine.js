@@ -358,6 +358,18 @@
         leveler.disconnect();
         return;
       }
+      // Re-validate eligibility after async awaits: a quick source change or
+      // DRM/disable event must never let createMediaElementSource silence media.
+      const recheckReason = ineligibleReason(media);
+      if (recheckReason && recheckReason !== 'pending') {
+        leveler.disconnect();
+        block(media, recheckReason);
+        return;
+      }
+      if (recheckReason === 'pending' || !isEnabled() || entries.has(media) || retired.has(media) || !isAudible(media)) {
+        leveler.disconnect();
+        return;
+      }
       entry.source = context.createMediaElementSource(media);
       entries.set(media, entry);
       route(entry);
@@ -553,6 +565,15 @@
     if (!message || typeof message.type !== 'string') return false;
     if (message.type === 'WVB_AUTO_COLLECT') {
       sendResponse({ ok: true, summary: summary() });
+      return false;
+    }
+    if (message.type === 'WVB_AUTO_SET_CAPTURED') {
+      if (config) {
+        config = { ...config, captured: Boolean(message.captured) };
+        for (const entry of entries.values()) route(entry);
+        notifyChange();
+      }
+      sendResponse({ ok: true, bypassed: entries.size });
       return false;
     }
     if (message.type === 'WVB_AUTO_REFRESH') {

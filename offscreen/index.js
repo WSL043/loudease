@@ -355,7 +355,10 @@ class CaptureSession {
           this.measure();
         }
       }
-      this.statusTimer = setInterval(() => this.report(), STATUS_INTERVAL_MS);
+      this.statusTimer = setInterval(() => {
+        this.checkWorkletHealth();
+        this.report();
+      }, STATUS_INTERVAL_MS);
     } catch (error) {
       this.setState('error', String(error?.message || error));
       this.stop({ reportStopped: false });
@@ -625,10 +628,11 @@ class CaptureSession {
     if (!this.playerGain || !this.context) {
       return;
     }
-    const shouldRespect = this.settings.respectPlayerVolume !== false;
     const volumeCap = Math.max(0, Math.min(1, finite(this.playerVolumeCap, 1)));
     const freshPlayerMute = this.playerMuted && this.playerVolumeStateFresh();
-    const value = shouldRespect && (freshPlayerMute || (this.playerVolumeStateReliable() && volumeCap <= 0.001)) ? 0 : 1;
+    // Hard player mute and zero volume always mute output, even if non-zero
+    // player-volume compensation is disabled.
+    const value = (freshPlayerMute || (this.playerVolumeStateReliable() && volumeCap <= 0.001)) ? 0 : 1;
     if (value <= 0.001) {
       this.rampAudioParam(this.playerGain.gain, 0, 0.008);
       this.lastOutputPeak = 0;
@@ -721,11 +725,38 @@ class CaptureSession {
       this.meterMode = 'leveler-worklet';
       this.limiterMode = 'leveler-worklet';
       this.leveler.port.onmessage = (event) => this.handleLevelerMessage(event.data || {});
+      this.leveler.onprocessorerror = (event) => {
+        this.recoverLevelerFailure(String(event?.message || 'leveler-processor-error'));
+      };
       this.configureLeveler();
     } catch (error) {
       this.levelerMode = 'fallback';
       this.levelerError = String(error?.message || error);
       this.leveler = null;
+    }
+  }
+
+  recoverLevelerFailure(reason) {
+    if (this.destroyed || this.levelerMode !== 'worklet') return;
+    this.levelerMode = 'bypass';
+    this.levelerError = String(reason || 'leveler-failed').slice(0, 160);
+    try { this.source?.disconnect(); } catch (_) {}
+    try { this.leveler?.disconnect(); } catch (_) {}
+    try {
+      if (this.source && this.playerGain) {
+        this.source.connect(this.playerGain);
+      }
+    } catch (_) {}
+    this.openStartupGateIfReady();
+    this.report();
+  }
+
+  checkWorkletHealth() {
+    if (this.destroyed || this.levelerMode !== 'worklet') return;
+    if (!this.context || this.context.state !== 'running') return;
+    const baseline = this.lastMeterFrameAt || this.startedAt || 0;
+    if (baseline && Date.now() - baseline > 4500) {
+      this.recoverLevelerFailure('leveler-worklet-stalled');
     }
   }
 

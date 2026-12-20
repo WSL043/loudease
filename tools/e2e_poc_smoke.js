@@ -541,27 +541,39 @@ async function evaluateValue(cdp, expression, options = {}) {
   return result.result?.value || null;
 }
 
-async function configureSilentSinkInExtensionPage(browserCdp, debugPort, extensionId) {
-  const pageUrl = `chrome-extension://${extensionId}/e2e/harness.html?silent-config=1`;
+async function configureExtensionForCaptureE2e(browserCdp, debugPort, extensionId, { silentSink = false, disableAutoMode = true } = {}) {
+  const pageUrl = `chrome-extension://${extensionId}/e2e/harness.html?capture-config=1`;
   const created = await browserCdp.command('Target.createTarget', { url: pageUrl, forTab: true });
   const page = await connectTarget(debugPort, (target) => (
     target.id === created.targetId || target.url === pageUrl
   ));
   try {
-    await waitForExtensionPage(page.cdp, { url: pageUrl, extensionId, requiredApis: ['storage.local.get', 'storage.local.set'] });
-    const configured = await evaluateValue(page.cdp, `(${async function configureSilentSink(key) {
-      await chrome.storage.local.set({ [key]: true });
-      const stored = await chrome.storage.local.get(key);
-      return stored[key] === true;
-    }})(${JSON.stringify('webVolumeBalancer.e2eSilentSink')})`);
+    await waitForExtensionPage(page.cdp, {
+      url: pageUrl,
+      extensionId,
+      requiredApis: ['storage.local.get', 'storage.local.set', 'storage.sync.set', 'storage.sync.get']
+    });
+    const configured = await evaluateValue(page.cdp, `(${async function configureCaptureEnv(options) {
+      if (options.disableAutoMode) {
+        await chrome.storage.sync.set({ 'webVolumeBalancer.autoMode': { enabled: false, disabledSites: [] } });
+      }
+      if (options.silentSink) {
+        await chrome.storage.local.set({ 'webVolumeBalancer.e2eSilentSink': true });
+      }
+      const localStored = await chrome.storage.local.get('webVolumeBalancer.e2eSilentSink');
+      const syncStored = await chrome.storage.sync.get('webVolumeBalancer.autoMode');
+      const silentOk = !options.silentSink || localStored['webVolumeBalancer.e2eSilentSink'] === true;
+      const autoOk = !options.disableAutoMode || syncStored['webVolumeBalancer.autoMode']?.enabled === false;
+      return silentOk && autoOk;
+    }})(${JSON.stringify({ silentSink, disableAutoMode })})`);
     if (configured !== true) {
-      throw new Error('Failed to configure the silent AudioContext sink in extension storage.');
+      throw new Error('Failed to configure capture E2E settings in extension storage.');
     }
   } finally {
     page.cdp.close();
     await browserCdp.command('Target.closeTarget', { targetId: created.targetId }).catch(() => null);
   }
-  log('silent AudioContext sink configured from a deterministic extension page');
+  log(`capture E2E extension environment configured (silentSink=${silentSink}, disableAutoMode=${disableAutoMode})`);
 }
 
 async function prepareExternalMedia(cdp, timeoutMs) {
@@ -928,8 +940,9 @@ async function main() {
       throw new Error('Extensions.loadUnpacked did not return an extension id.');
     }
     log(`loaded extension id ${extensionId}`);
-    if (silentSink) {
-      await configureSilentSinkInExtensionPage(browserCdp, debugPort, extensionId);
+    const disableAutoMode = process.env.WVB_E2E_WITH_AUTO !== '1';
+    if (silentSink || disableAutoMode) {
+      await configureExtensionForCaptureE2e(browserCdp, debugPort, extensionId, { silentSink, disableAutoMode });
     }
 
     const createdTab = await browserCdp.command('Target.createTarget', { url: pageUrl, forTab: true });
@@ -1671,7 +1684,7 @@ async function main() {
   }
 }
 
-module.exports = { CdpSocket, connectTarget, evaluateValue, httpJson, readExternalMediaState };
+module.exports = { CdpSocket, connectTarget, evaluateValue, httpJson, readExternalMediaState, runSmoke: main };
 if (require.main === module) main().catch((error) => {
   console.error(`[e2e] FAIL ${error.message}`);
   process.exit(1);
